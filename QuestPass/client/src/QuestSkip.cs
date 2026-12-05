@@ -10,11 +10,6 @@ using UnityEngine.Events;
 
 namespace QuestPass.Client;
 
-/// <summary>
-/// Adds a SKIP button to every objective row of the quest window that is not done yet.
-/// The button only changes local quest state; the game then hands the objective in the
-/// normal way, so no server side mod is needed.
-/// </summary>
 internal static class QuestSkip
 {
     internal const string ButtonName = "QuestPassSkipButton";
@@ -43,11 +38,6 @@ internal static class QuestSkip
     internal static void LogError(string message) => _log.LogError(message);
     internal static void LogWarning(string message) => _log.LogWarning(message);
 
-    /// <summary>
-    /// Value that satisfies the condition. "More than N" needs N+1, "less than N" needs N-1
-    /// and "not equal to N" is satisfied by any other value; everything else wants exactly
-    /// <c>condition.value</c>.
-    /// </summary>
     internal static double CompletionValue(Condition condition)
     {
         double value = condition.value;
@@ -64,10 +54,6 @@ internal static class QuestSkip
     }
 }
 
-/// <summary>
-/// The created button, independent of how it was obtained: a clone of the game's button or
-/// a hand-built one. Both expose a UnityEvent that the skip handler listens to.
-/// </summary>
 internal sealed class SkipHandle
 {
     internal GameObject GameObject = null!;
@@ -103,11 +89,6 @@ internal static class QuestObjectiveViewPatch
 
         var profile = __instance.Profile;
 
-        // Path 1: the trader quest screen has a handover button; clone it into its own row
-        // so the layout stays exactly as the game made it.
-        // Paths 2 and 3: the tasks screen has no handover button, so look for any button in
-        // the window, and if there is none build one. Those live on the view itself and are
-        // docked to the right, otherwise they would sit on top of the objective text.
         var handover = __instance._handoverButton;
         DefaultUIButton template;
         Transform parent;
@@ -158,10 +139,6 @@ internal static class QuestObjectiveViewPatch
         handle.GameObject.SetActive(QuestSkip.AlwaysDisplay?.Value == true);
     }
 
-    /// <summary>
-    /// Looks for a button to copy: first under the objective view, then anywhere in the
-    /// quest window so the tasks screen gets a button too.
-    /// </summary>
     private static DefaultUIButton FindTemplateFrom(Transform from)
     {
         if (from == null)
@@ -213,10 +190,6 @@ internal static class QuestObjectiveViewPatch
         return new SkipHandle { GameObject = clone.gameObject, ClickEvent = clone.OnClick };
     }
 
-    /// <summary>
-    /// Last resort: build a button from scratch when the window contains no button at all.
-    /// Mirrors the prefab Skipper builds (image + button + layout + text).
-    /// </summary>
     private static SkipHandle CreateFallbackButton(Transform parent)
     {
         var gameObject = new GameObject(
@@ -294,7 +267,6 @@ internal static class QuestObjectiveViewPatch
         return new SkipHandle { GameObject = gameObject, ClickEvent = button.onClick };
     }
 
-    /// <summary>Pins a button that is a direct child of the objective view to its right edge.</summary>
     private static void DockRight(GameObject gameObject)
     {
         var rect = gameObject.GetComponent<RectTransform>();
@@ -338,12 +310,6 @@ internal static class QuestObjectiveViewPatch
         }
     }
 
-    /// <summary>
-    /// Drives every path the game itself uses to advance a condition. Calling only
-    /// CompleteConditionGeneric marks the row but leaves "place beacon" and "visit place"
-    /// untouched, because those are tracked by the conditions manager and the profile
-    /// variables, not by the generic completion.
-    /// </summary>
     private static void Complete(
         SkipHandle handle,
         QuestController controller,
@@ -380,45 +346,11 @@ internal static class QuestObjectiveViewPatch
         }
         else
         {
-            try
-            {
-                // The checker's getter is what the game polls, so pin it to the target value.
-                ConditionProgressChecker? checker = null;
-                try
-                {
-                    checker = quest.ProgressCheckers[condition];
-                }
-                catch
-                {
-                    // No checker for this condition type; the manager call below is then
-                    // the only path.
-                }
-
-                if (checker != null)
-                {
-                    double captured = target;
-                    checker.SetCurrentValueGetter(
-                        DelegateSupport.ConvertDelegate<Il2CppSystem.Func<ConditionProgressChecker, double>>(
-                            new System.Func<ConditionProgressChecker, double>(_ => captured)
-                        )
-                    );
-                }
-
-                var manager = controller.ConditionsConnectorsManager;
-                if (manager != null)
-                {
-                    manager.SetConditionCurrentValue(profile, quest, condition, target, true);
-                }
-            }
-            catch (Exception ex)
-            {
-                QuestPass.Client.QuestSkip.LogError($"QuestSkip: conditions manager failed for {conditionId}: {ex}");
-            }
+            ApplyChecker(controller, profile, quest, condition, target, true);
 
             try
             {
-                // Single-target conditions such as "visit place" also carry their progress
-                // in the profile variables, keyed by the target id.
+                // Some conditions keep their progress in the profile variables, keyed by target.
                 var oneTarget = condition.TryCast<ConditionOneTarget>();
                 if (oneTarget != null && !string.IsNullOrEmpty(oneTarget.target))
                 {
@@ -435,13 +367,99 @@ internal static class QuestObjectiveViewPatch
             }
         }
 
+        if (!quest.IsConditionDone(condition) && profile != null)
+        {
+            // The checker caches its last result, so it needs a second evaluation to see the getter.
+            ApplyChecker(controller, profile, quest, condition, target, false);
+        }
+
         if (quest.IsConditionDone(condition))
         {
             handle.GameObject.SetActive(false);
-            QuestPass.Client.QuestSkip.Log($"QuestSkip: completed condition {conditionId} of quest {quest.Id}");
+            var status = RefreshQuestStatus(quest);
+            QuestPass.Client.QuestSkip.Log(
+                $"QuestSkip: completed condition {conditionId} of quest {quest.Id} (status={status})"
+            );
             return;
         }
 
-        QuestPass.Client.QuestSkip.LogWarning($"QuestSkip: condition {conditionId} of quest {quest.Id} did not complete");
+        QuestPass.Client.QuestSkip.LogWarning(
+            $"QuestSkip: condition {conditionId} of quest {quest.Id} did not complete "
+                + $"(checker={DescribeChecker(quest, condition)})"
+        );
+    }
+
+    private static void ApplyChecker(
+        QuestController controller,
+        EFT.Profile profile,
+        Quest quest,
+        Condition condition,
+        double target,
+        bool notify
+    )
+    {
+        try
+        {
+            var checker = TryGetChecker(quest, condition);
+            if (checker != null)
+            {
+                double captured = target;
+                checker.SetCurrentValueGetter(
+                    DelegateSupport.ConvertDelegate<Il2CppSystem.Func<ConditionProgressChecker, double>>(
+                        new System.Func<ConditionProgressChecker, double>(_ => captured)
+                    )
+                );
+            }
+
+            var manager = controller.ConditionsConnectorsManager;
+            if (manager != null)
+            {
+                manager.SetConditionCurrentValue(profile, quest, condition, target, notify);
+            }
+
+            if (checker != null)
+            {
+                checker.Test();
+            }
+        }
+        catch (Exception ex)
+        {
+            QuestPass.Client.QuestSkip.LogError($"QuestSkip: conditions manager failed: {ex}");
+        }
+    }
+
+    private static ConditionProgressChecker? TryGetChecker(Quest quest, Condition condition)
+    {
+        try
+        {
+            return quest.ProgressCheckers[condition];
+        }
+        catch
+        {
+            // Not every condition type has a checker.
+            return null;
+        }
+    }
+
+    private static string DescribeChecker(Quest quest, Condition condition)
+    {
+        var checker = TryGetChecker(quest, condition);
+        return checker == null ? "missing" : $"value={checker.CurrentValue}";
+    }
+
+    private static string RefreshQuestStatus(Quest quest)
+    {
+        try
+        {
+            var before = quest.QuestStatus;
+            quest.CheckForStatusChange(false, false, true);
+            var after = quest.QuestStatus;
+            return before == after ? $"{after}" : $"{before}->{after}";
+        }
+        catch (Exception ex)
+        {
+            QuestPass.Client.QuestSkip.LogError($"QuestSkip: status refresh failed: {ex}");
+            return "error";
+        }
     }
 }
