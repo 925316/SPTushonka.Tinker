@@ -3,11 +3,22 @@ using System;
 namespace EFT.UI;
 
 /// <summary>
-/// Shape of EFT.UI.QuestObjectiveView. The real type derives from a much longer chain
-/// (UIElement -> Sirenix SerializedMonoBehaviour), which QuestPass never touches, so the
-/// stub only needs the members it uses.
+/// Shape of EFT.UI.ObjectiveView&lt;T&gt;. <see cref="Profile"/> is declared here, not on
+/// QuestObjectiveView, so the stub must put it on the base as well: a member call is bound
+/// to its declaring type, and moving it to the derived type would make the JIT look for a
+/// method the real assembly does not have there.
 /// </summary>
-public class QuestObjectiveView : UnityEngine.MonoBehaviour
+public class ObjectiveView<TObjectiveView> : UnityEngine.MonoBehaviour
+    where TObjectiveView : ObjectiveView<TObjectiveView>
+{
+    public EFT.Profile Profile { get; set; }
+}
+
+/// <summary>
+/// Shape of EFT.UI.QuestObjectiveView. The real type derives from a longer chain
+/// (UIElement -> Sirenix SerializedMonoBehaviour), whose members QuestPass never touches.
+/// </summary>
+public class QuestObjectiveView : ObjectiveView<QuestObjectiveView>
 {
     public DefaultUIButton _handoverButton { get; set; }
 

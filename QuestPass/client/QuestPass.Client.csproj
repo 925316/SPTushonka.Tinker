@@ -34,6 +34,9 @@
         <ProjectReference Include="..\..\stub\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj">
             <Private>false</Private>
         </ProjectReference>
+        <ProjectReference Include="..\..\stub\il2cppmscorlib\Il2CppMscorlibStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
         <ProjectReference Include="..\..\stub\unity.core\UnityCoreStub.csproj">
             <Private>false</Private>
         </ProjectReference>

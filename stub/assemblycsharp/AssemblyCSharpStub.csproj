@@ -18,6 +18,8 @@
     <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
     <ProjectReference Include="..\unity.ui\UnityUiStub.csproj" />
     <ProjectReference Include="..\unity.textmeshpro\UnityTextMeshProStub.csproj" />
+    <ProjectReference Include="..\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj" />
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
   </ItemGroup>
 
 </Project>

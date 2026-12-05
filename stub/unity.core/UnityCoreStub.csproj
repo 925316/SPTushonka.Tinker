@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Compile-time surface of UnityEngine.CoreModule. The real module is loaded by the
-       game; unused members stay undedeclared on purpose. -->
+       game; unused members stay undeclared on purpose. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>UnityEngine.CoreModule</AssemblyName>
@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj" />
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
   </ItemGroup>
 
 </Project>

@@ -20,9 +20,9 @@
     <!-- Pinned to the installed server build; the prerelease line is the only one
          published for 5.0, so bump this together with the SPT install. -->
     <ItemGroup>
-        <PackageReference Include="SPTushonka.Common" Version="5.0.0-pre.202612011746" />
-        <PackageReference Include="SPTushonka.DI" Version="5.0.0-pre.202612011746" />
-        <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.202612011746" />
+        <PackageReference Include="SPTushonka.Common" Version="5.0.0-pre.202612031808" />
+        <PackageReference Include="SPTushonka.DI" Version="5.0.0-pre.202612031808" />
+        <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.202612031808" />
     </ItemGroup>
 
 </Project>

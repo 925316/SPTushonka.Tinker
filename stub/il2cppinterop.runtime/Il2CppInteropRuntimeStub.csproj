@@ -13,4 +13,8 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
+  </ItemGroup>
+
 </Project>

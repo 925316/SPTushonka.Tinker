@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Compile-time surface of Unity.TextMeshPro. Only the alignment enum appears in a
-       signature QuestPass calls. Real assembly is loaded by the game. -->
+  <!-- Compile-time surface of Unity.TextMeshPro. Real assembly is loaded by the game. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Unity.TextMeshPro</AssemblyName>
@@ -12,5 +11,10 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
+    <ProjectReference Include="..\unity.ui\UnityUiStub.csproj" />
+  </ItemGroup>
 
 </Project>
