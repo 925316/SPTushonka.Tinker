@@ -1,10 +1,8 @@
 namespace BepInEx.Logging;
 
 /// <summary>
-/// Shape of BepInEx.Logging.ManualLogSource. Only the <c>object</c> overloads are
-/// declared: the real type has no <c>string</c> overload, so declaring one would compile
-/// here and fail to bind at runtime. Interpolated strings therefore box through
-/// <c>object</c>, which is slower but binds.
+/// Only the object overloads exist in the real type; a string overload would compile and
+/// then fail to bind.
 /// </summary>
 public class ManualLogSource
 {

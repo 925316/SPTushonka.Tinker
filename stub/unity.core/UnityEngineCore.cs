@@ -2,10 +2,7 @@ using Il2CppInterop.Runtime.InteropTypes;
 
 namespace UnityEngine
 {
-    /// <summary>
-    /// Shape of UnityEngine.Vector2. Value semantics confirmed against the interop dll
-    /// (IsValueType=True), unlike EFT.MongoID which the generator emits as a class.
-    /// </summary>
+    /// <summary>Real struct in the interop dll (IsValueType=true), unlike EFT.MongoID.</summary>
     public struct Vector2
     {
         public float x;
@@ -28,7 +25,7 @@ namespace UnityEngine
         }
     }
 
-    /// <summary>Shape of UnityEngine.Color, also a real value type in the interop dll.</summary>
+    /// <summary>Real struct in the interop dll.</summary>
     public struct Color
     {
         public float r;
@@ -50,10 +47,6 @@ namespace UnityEngine
         }
     }
 
-    /// <summary>
-    /// Shape of UnityEngine.Object. Null checks on it compile to op_Equality, and the
-    /// generic Instantiate overloads are what clone the button prefab.
-    /// </summary>
     public class Object : Il2CppObjectBase
     {
         public string name { get; set; }
@@ -114,13 +107,11 @@ namespace UnityEngine
             return default!;
         }
 
-        /// <summary>Used when looking for a button template under the objective view.</summary>
         public T GetComponentInChildren<T>(bool includeInactive) where T : Object
         {
             return null!;
         }
 
-        /// <summary>Used to sweep the whole quest window for any button at all.</summary>
         public Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<T> GetComponentsInChildren<T>(bool includeInactive)
             where T : Object
         {
@@ -148,11 +139,7 @@ namespace UnityEngine
         {
         }
 
-        /// <summary>
-        /// The only way to create a UI object with the components it needs. A plain
-        /// GameObject always carries a Transform, which cannot be replaced by a
-        /// RectTransform afterwards, so the component list has to go through the ctor.
-        /// </summary>
+        /// <summary>A GameObject always has a Transform, so UI components must go through this ctor.</summary>
         public GameObject(string name, Il2CppSystem.Type[] components)
         {
         }
@@ -189,10 +176,6 @@ namespace UnityEngine
         }
     }
 
-    /// <summary>
-    /// Shape of UnityEngine.RectTransform. The anchors/pivot are what dock a button to the
-    /// right of the objective row when no handover button is available to clone.
-    /// </summary>
     public class RectTransform : Transform
     {
         public Vector2 anchorMin { get; set; }
@@ -217,10 +200,6 @@ namespace UnityEngine
 
 namespace UnityEngine.Events
 {
-    /// <summary>
-    /// Shape of UnityEngine.Events.UnityEvent and its base. The plugin adds a lambda to
-    /// OnClick and clears the listeners it cloned from the template.
-    /// </summary>
     public class UnityEventBase : UnityEngine.Object
     {
         public void RemoveAllListeners()
@@ -239,12 +218,7 @@ namespace UnityEngine.Events
         }
     }
 
-    /// <summary>
-    /// Shape of UnityEngine.Events.UnityAction. In the real assembly it is not a plain
-    /// delegate but a sealed MulticastDelegate subclass with an implicit conversion from a
-    /// managed System.Action, which is how a lambda reaches native code. Mirroring that
-    /// conversion makes the compiler emit the op_Implicit call the real type exposes.
-    /// </summary>
+    /// <summary>Class, not a delegate: the real type converts from System.Action via op_Implicit.</summary>
     public class UnityAction : System.Object
     {
         public static implicit operator UnityAction(System.Action action)

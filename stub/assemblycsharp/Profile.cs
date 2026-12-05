@@ -1,15 +1,11 @@
 namespace EFT;
 
-/// <summary>
-/// Shape of EFT.Profile. Only the variables storage is needed: some conditions, such as
-/// "visit place", are tracked there rather than in the progress checker.
-/// </summary>
+/// <summary>Progress of some conditions lives here, keyed by the condition target.</summary>
 public class Profile
 {
     public ProfileVariablesStorage ProfileVariables { get; set; } = new();
 }
 
-/// <summary>Shape of EFT.ProfileVariablesStorage.</summary>
 public class ProfileVariablesStorage
 {
     public void SetVariableValue(EFT.MongoID variableId, int value)

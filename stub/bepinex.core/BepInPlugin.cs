@@ -1,9 +1,5 @@
 namespace BepInEx;
 
-/// <summary>
-/// Shape of BepInEx.BepInPlugin: BepInEx reads this attribute off the plugin type and
-/// takes the three constructor arguments. Only the signature has to match.
-/// </summary>
 [System.AttributeUsage(System.AttributeTargets.Class)]
 public class BepInPlugin : System.Attribute
 {

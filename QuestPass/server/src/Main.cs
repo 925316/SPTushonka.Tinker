@@ -6,11 +6,7 @@ using SPTarkov.Server.Core.DI;
 
 namespace QuestPass.Server;
 
-/// <summary>
-/// Server half of QuestPass. Nothing is hooked up yet: the skip button works purely on
-/// the client. The project exists so a future server side part (bulk hand-in, condition
-/// verification, etc.) has a place to live without touching the client plugin.
-/// </summary>
+/// <summary>Reserves the server half; the skip works purely on the client.</summary>
 [Injectable(TypePriority = int.MaxValue - 1000)]
 public class Main(ISptLogger<Main> logger) : IOnLoad
 {

@@ -4,10 +4,6 @@ using System.Reflection;
 
 namespace HarmonyLib;
 
-/// <summary>
-/// Shape of HarmonyLib.Harmony. Patching happens in the real library, so every method
-/// here only has to bind and compile.
-/// </summary>
 public class Harmony : IDisposable
 {
     public string Id { get; }
@@ -39,10 +35,6 @@ public class Harmony : IDisposable
     }
 }
 
-/// <summary>
-/// Shape of HarmonyLib.HarmonyPatch and its patch-kind attributes. Harmony reads them
-/// via reflection; only the constructor signatures used by the plugin are needed.
-/// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public class HarmonyPatch : Attribute
 {

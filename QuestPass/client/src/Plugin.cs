@@ -26,11 +26,8 @@ public sealed class Plugin : BasePlugin
         return true;
     }
 
-    /// <summary>
-    /// Applies every feature. Each feature owns its config section, so one can be turned
-    /// off in the BepInEx config without rebuilding.
-    /// </summary>
     private void RegisterPatches(Harmony harmony)
     {
         QuestSkip.Enable(harmony, Config, Log);
-    }}
+    }
+}

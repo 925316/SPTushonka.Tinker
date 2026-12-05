@@ -1,10 +1,6 @@
 namespace TMPro;
 
-/// <summary>
-/// Shape of TMPro.TextAlignmentOptions. Only <see cref="Center"/> is used, as the default
-/// value of the confirmation window alignment. The values are the real ones so the
-/// constant baked into the call matches.
-/// </summary>
+/// <summary>Only Center is used; the values must be the real ones because they get baked in.</summary>
 public enum TextAlignmentOptions
 {
     Center = 514,
