@@ -1,0 +1,19 @@
+## Build output
+Build/
+
+## Project output
+[Bb]in/
+[Oo]bj/
+
+## Local notes
+memory.md
+
+## Local tooling
+.vs/
+.vscode/
+*.user
+*.suo
+
+## OS
+Thumbs.db
+desktop.ini

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile-time surface of the game's Assembly-CSharp. Only the types and members
+       QuestPass actually binds are declared, so the repository ships none of the game
+       code. Identity must match the real assembly: Version=0.0.0.0, unsigned. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Assembly-CSharp</AssemblyName>
+    <RootNamespace>AssemblyCSharpStub</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0</Version>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
+    <ProjectReference Include="..\unity.ui\UnityUiStub.csproj" />
+    <ProjectReference Include="..\unity.textmeshpro\UnityTextMeshProStub.csproj" />
+  </ItemGroup>
+
+</Project>

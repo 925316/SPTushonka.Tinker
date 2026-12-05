@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Client half of QuestPass. Built against the compile-time stubs under stub\, so the
+         build needs no game install; at runtime BepInEx has already loaded the real
+         assemblies, whose identities match the stubs. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <AssemblyName>QuestPass.Client</AssemblyName>
+        <RootNamespace>QuestPass.Client</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <Version>0.1.0</Version>
+
+        <!-- Without this the framework name is appended and the dll lands in a net10.0
+             subfolder, which BepInEx would still load but the layout gets confusing. -->
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+        <!-- The project sits two levels below the repository root; Build mirrors the game
+             root so one copy deploys it. -->
+        <OutputPath>$(MSBuildThisFileDirectory)..\..\Build\$(Configuration)\BepInEx\plugins\$(AssemblyName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\Build\Intermediate\$(AssemblyName)\$(Configuration)\</IntermediateOutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\stub\bepinex.core\BepInExCoreStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\bepinex.unity.il2cpp\BepInExUnityIl2CppStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\harmony\HarmonyStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\unity.core\UnityCoreStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\unity.ui\UnityUiStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\unity.textmeshpro\UnityTextMeshProStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\assemblycsharp\AssemblyCSharpStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+    </ItemGroup>
+
+</Project>
