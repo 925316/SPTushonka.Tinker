@@ -5,6 +5,7 @@ using HarmonyLib;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
+using SPTarkov.Server.Core.Helpers.Server;
 using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Services.Commerce;
 
@@ -14,7 +15,8 @@ namespace TarWallet;
 public sealed class Entry(
     ISptLogger<Entry> logger,
     SaveServer saveServer,
-    TarcoinStoreService store
+    TarcoinStoreService store,
+    NotificationSendHelper notifier
 ) : IOnLoad
 {
     private const string HarmonyId = "com.sp.bela.tarwallet";
@@ -30,7 +32,7 @@ public sealed class Entry(
         }
 
         RaidPayoutPatch.Install(settings, store, logger);
-        TarCoinDepositPatch.Install(settings, saveServer, store, logger);
+        ProfileLoadPatch.Install(settings, saveServer, store, notifier, logger);
 
         try
         {
