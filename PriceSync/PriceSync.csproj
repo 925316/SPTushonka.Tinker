@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <AssemblyName>PriceSync</AssemblyName>
+        <RootNamespace>PriceSync</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <Version>0.1.0</Version>
+
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\SPT_Runtime\user\mods\$(AssemblyName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(AssemblyName)\$(Configuration)\</IntermediateOutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- HarmonyX only: SPT_Runtime already ships 0Harmony.dll, and a second copy next to the
+             mod would patch with its own instance instead of the server's. -->
+        <PackageReference Include="HarmonyX" Version="2.16.1" ExcludeAssets="runtime" />
+        <PackageReference Include="SPTushonka.Common" Version="5.0.0-pre.202612031808" />
+        <PackageReference Include="SPTushonka.DI" Version="5.0.0-pre.202612031808" />
+        <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.202612031808" />
+    </ItemGroup>
+
+</Project>
