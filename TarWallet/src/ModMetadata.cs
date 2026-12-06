@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using SemanticVersioning;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 
-namespace SeasonHub;
+namespace TarWallet;
 
 public record ModMetadata : IModMetadata
 {
-    public string ModGuid { get; init; } = "com.sp.bela.seasonhub";
-    public string Name { get; init; } = "SeasonHub";
+    public string ModGuid { get; init; } = "com.sp.bela.tarwallet";
+    public string Name { get; init; } = "TarWallet";
     public string Author { get; init; } = "Bela";
     public List<string>? Contributors { get; init; }
     public Version Version { get; init; } = new("0.1.0");

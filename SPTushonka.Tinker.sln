@@ -8,7 +8,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuestPass.Client", "QuestPa
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuestPass.Server", "QuestPass\server\QuestPass.Server.csproj", "{7B4D2E8F-1C3A-4F5B-9D6E-8A0B2C4D6E02}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SeasonHub", "SeasonHub\SeasonHub.csproj", "{C1D2E3F4-5A6B-4C7D-8E9F-0A1B2C3D4E03}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TarWallet", "TarWallet\TarWallet.csproj", "{C1D2E3F4-5A6B-4C7D-8E9F-0A1B2C3D4E03}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
