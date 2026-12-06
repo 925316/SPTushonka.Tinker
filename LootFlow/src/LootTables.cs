@@ -13,7 +13,7 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 namespace LootFlow;
 
 // The part of the preset that rewrites the loot tables rather than building items: multipliers, the
-// marked and Ref room pools, bag grid filters and the three corrected prices.
+// marked and Ref room pools and the bag grid filters.
 [Injectable(InjectionType.Singleton)]
 public sealed class LootTables(LocationTable locationTable, LocationConfig locationConfig, TemplateTable templateTable, ItemHelper itemHelper)
 {
@@ -35,7 +35,6 @@ public sealed class LootTables(LocationTable locationTable, LocationConfig locat
         }
 
         CleanBagFilters();
-        CorrectPrices();
     }
 
     private LooseLoot? Tune(string location, LooseLoot? loot)
@@ -179,14 +178,6 @@ public sealed class LootTables(LocationTable locationTable, LocationConfig locat
                     grid.Properties.Filters = [];
                 }
             }
-        }
-    }
-
-    private void CorrectPrices()
-    {
-        foreach (var (tpl, price) in LootNumbers.PriceCorrection)
-        {
-            templateTable.Prices[tpl] = price;
         }
     }
 }

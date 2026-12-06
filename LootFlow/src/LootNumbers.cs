@@ -35,13 +35,6 @@ internal static class LootNumbers
     internal const double JewelryPoolMultiplier = 0.1;
     internal const string JewelryGroupTpl = "57864a3d24597754843f8721";
 
-    internal static readonly KeyValuePair<string, double>[] PriceCorrection =
-    [
-        new("5c0a840b86f7742ffa4f2482", 15_000_000),
-        new("59fb023c86f7746d0d4b423c", 7_000_000),
-        new("64d4b23dc1b37504b41ac2b6", 1_000_000),
-    ];
-
     // Hideout keys kept out of spawned containers, or the Ref rooms stop being worth opening.
     internal static readonly HashSet<string> WithheldKeys =
     [

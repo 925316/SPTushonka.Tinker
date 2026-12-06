@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
@@ -19,7 +21,10 @@ namespace PriceSync;
 [Injectable(InjectionType.Singleton)]
 public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTable) : IOnUpdate
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMilliseconds(PriceNumbers.AttemptTimeoutMs) };
+    private static readonly HttpClient Http = new(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All })
+    {
+        Timeout = TimeSpan.FromMilliseconds(PriceNumbers.AttemptTimeoutMs),
+    };
 
     private readonly string _cachePath = Path.Combine(
         Path.GetDirectoryName(typeof(LiveFlea).Assembly.Location) ?? ".",
@@ -29,7 +34,7 @@ public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTab
     private Dictionary<MongoId, double> _prices = new();
     private Task<Dictionary<MongoId, double>?>? _fetch;
 
-    // The cached table is what the server starts from, so a restart without a working mirror still
+    // The cached table is what the server starts from, so a restart without a working download still
     // shows live prices instead of SPT's handbook ones.
     internal void LoadCache()
     {
@@ -40,7 +45,7 @@ public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTab
 
         try
         {
-            _prices = Parse(File.ReadAllText(_cachePath)) ?? new Dictionary<MongoId, double>();
+            _prices = ParseCache(File.ReadAllText(_cachePath)) ?? new Dictionary<MongoId, double>();
         }
         catch (Exception ex)
         {
@@ -110,7 +115,7 @@ public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTab
             return false;
         }
 
-        // Collected on a later tick: a slow mirror must not hold up the update loop, which also runs
+        // Collected on a later tick: a slow download must not hold up the update loop, which also runs
         // the in-raid callbacks.
         _fetch = FetchAsync(cancellationToken);
 
@@ -119,29 +124,33 @@ public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTab
 
     private async Task<Dictionary<MongoId, double>?> FetchAsync(CancellationToken cancellationToken)
     {
-        foreach (var url in PriceNumbers.Sources)
+        var timer = Stopwatch.StartNew();
+
+        try
         {
-            try
+            using var response = await Http
+                .GetAsync(PriceNumbers.Source, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+
+            var parsed = ParseDump(document);
+
+            if (parsed is { Count: >= PriceNumbers.MinimumEntries })
             {
-                var body = await Http.GetStringAsync(url, cancellationToken).ConfigureAwait(false);
-                var parsed = Parse(body);
+                logger.Info($"[PriceSync] fetched {parsed.Count} prices from {PriceNumbers.Source} in {timer.ElapsedMilliseconds}ms");
 
-                if (parsed is { Count: >= PriceNumbers.MinimumEntries })
-                {
-                    logger.Info($"[PriceSync] fetched {parsed.Count} prices from {HostOf(url)}");
-
-                    return parsed;
-                }
-
-                logger.Warning($"[PriceSync] {HostOf(url)} returned {parsed?.Count ?? 0} usable prices, trying the next source");
+                return parsed;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.Warning($"[PriceSync] {HostOf(url)} failed: {ex.Message}");
-            }
+
+            logger.Warning($"[PriceSync] {PriceNumbers.Source} returned only {parsed?.Count ?? 0} usable prices, keeping the ones in use");
         }
-
-        logger.Warning("[PriceSync] every price source failed, keeping the prices already in use");
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.Warning($"[PriceSync] {PriceNumbers.Source} failed: {ex.Message}");
+        }
 
         return null;
     }
@@ -159,7 +168,44 @@ public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTab
         }
     }
 
-    private static Dictionary<MongoId, double>? Parse(string json)
+    // The dump nests every item under data.items, keyed by its tpl, and only reports an average for
+    // items that were actually listed in the last 24 hours.
+    private static Dictionary<MongoId, double>? ParseDump(JsonDocument document)
+    {
+        if (
+            !document.RootElement.TryGetProperty("data", out var data)
+            || !data.TryGetProperty("items", out var items)
+            || items.ValueKind is not JsonValueKind.Object
+        )
+        {
+            return null;
+        }
+
+        var prices = new Dictionary<MongoId, double>();
+
+        foreach (var item in items.EnumerateObject())
+        {
+            if (
+                item.Value.ValueKind is not JsonValueKind.Object
+                || !item.Value.TryGetProperty("avg24hPrice", out var price)
+                || price.ValueKind is not JsonValueKind.Number
+                || !MongoId.IsValidMongoId(item.Name)
+            )
+            {
+                continue;
+            }
+
+            var value = price.GetDouble();
+            if (value > 0)
+            {
+                prices[item.Name] = value;
+            }
+        }
+
+        return prices;
+    }
+
+    private static Dictionary<MongoId, double>? ParseCache(string json)
     {
         var raw = JsonSerializer.Deserialize<Dictionary<string, double>>(json);
         if (raw is null)
@@ -178,10 +224,5 @@ public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTab
         }
 
         return prices;
-    }
-
-    private static string HostOf(string url)
-    {
-        return Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : url;
     }
 }
