@@ -28,11 +28,19 @@ internal static class TraderSale
 
     /// <summary>
     /// Fetches supply data for every sale trader once per session: without it the first Ctrl press
-    /// waits for a round trip. After a raid the game replaces its Trader objects while the session
-    /// object stays the same, so the set is re-checked by identity.
+    /// waits for a round trip, and after a raid the game replaces its Trader objects while the
+    /// session object stays the same, so the set is re-checked by identity.
+    ///
+    /// In a raid nothing can be refreshed and a raid session may expose a Trader set with no supply
+    /// data at all, so the set collected in the menu is kept as it is.
     /// </summary>
     internal static void Preload(IEftSession session)
     {
+        if (EFT.InGameStatus.InRaid && Traders.Count > 0)
+        {
+            return;
+        }
+
         if (ReferenceEquals(_preloadedSession, session) && SameTraderSet(session))
         {
             return;
@@ -40,7 +48,12 @@ internal static class TraderSale
 
         _preloadedSession = session;
         CollectTraders(session);
-        RequestAssortments();
+        Version++;
+
+        if (!EFT.InGameStatus.InRaid)
+        {
+            RequestAssortments();
+        }
     }
 
     /// <summary>
@@ -140,47 +153,74 @@ internal static class TraderSale
             return false;
         }
 
-        Trader? best = null;
-        int bestAmount = 0;
-        double bestRoubles = 0;
+        if (!BestPrice(item, out var best, out int amount, out _))
+        {
+            return false;
+        }
 
-        foreach (var trader in Traders)
+        Confirm(best, item, amount);
+        return true;
+    }
+
+    /// <summary>
+    /// Compares in roubles; the amount stays in that trader's own currency, which is what
+    /// ConfirmSell expects.
+    /// </summary>
+    internal static bool BestPrice(Item item, out Trader trader, out int amount, out double roubles)
+    {
+        trader = null!;
+        amount = 0;
+        roubles = 0;
+
+        foreach (var candidate in Traders)
         {
             try
             {
-                var price = trader.GetUserItemPrice(item);
+                var price = candidate.GetUserItemPrice(item);
                 if (price == null || !price.HasValue)
                 {
                     continue;
                 }
 
-                int amount = price.Value.Amount;
-                if (amount <= 0)
+                int candidateAmount = price.Value.Amount;
+                if (candidateAmount <= 0)
                 {
                     continue;
                 }
 
-                double roubles = amount * CurrencyCourse(trader);
-                if (best == null || roubles > bestRoubles)
+                double candidateRoubles = candidateAmount * CurrencyCourse(candidate);
+                if (trader == null || candidateRoubles > roubles)
                 {
-                    best = trader;
-                    bestAmount = amount;
-                    bestRoubles = roubles;
+                    trader = candidate;
+                    amount = candidateAmount;
+                    roubles = candidateRoubles;
                 }
             }
             catch (Exception ex)
             {
-                QuickSellClient.LogWarning($"QuickSell: price lookup failed on {trader.Id}: {ex.Message}");
+                WarnOnce(candidate.Id, ex);
             }
         }
 
-        if (best == null)
-        {
-            return false;
-        }
+        return trader != null;
+    }
 
-        Confirm(best, item, bestAmount);
-        return true;
+    /// <summary>
+    /// Changes whenever the trader objects are recollected, so a price computed against the previous
+    /// set can be dropped instead of kept.
+    /// </summary>
+    internal static int Version { get; private set; }
+
+    // A hovered item asks every trader, so one that throws would fill the log once per hover.
+    private static readonly System.Collections.Generic.HashSet<string> Warned =
+        new(StringComparer.Ordinal);
+
+    private static void WarnOnce(string traderId, Exception ex)
+    {
+        if (Warned.Add(traderId))
+        {
+            QuickSellClient.LogWarning($"QuickSell: price lookup failed on {traderId}: {ex.Message}");
+        }
     }
 
     private static void Confirm(Trader trader, Item item, int amount)
@@ -273,8 +313,13 @@ internal static class TraderSale
         }
     }
 
-    private static bool AnyPriceMissing()
+    internal static bool AnyPriceMissing()
     {
+        if (Traders.Count == 0)
+        {
+            return true;
+        }
+
         foreach (var trader in Traders)
         {
             try

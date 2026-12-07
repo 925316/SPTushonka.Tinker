@@ -47,6 +47,29 @@ public class DialogWindowContext
 {
 }
 
+/// <summary>One TextMeshPro label; Show writes it through SetText.</summary>
+public class SimpleTooltip : UnityEngine.MonoBehaviour
+{
+    public Il2CppSystem.Threading.CancellationToken Show(
+        string text,
+        Il2CppSystem.Nullable<UnityEngine.Vector2> offset,
+        float delay,
+        Il2CppSystem.Nullable<float> maxWidth,
+        bool locked)
+    {
+        return null!;
+    }
+
+    public void SetText(string text)
+    {
+    }
+}
+
+/// <summary>The item card; derives from SimpleTooltip, which is what the type check relies on.</summary>
+public class ItemTooltip : SimpleTooltip
+{
+}
+
 public class ItemUiContext
 {
     public static ItemUiContext Instance { get; set; }

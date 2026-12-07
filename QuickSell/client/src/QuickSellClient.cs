@@ -22,6 +22,8 @@ internal static class QuickSellClient
 
     internal static ConfigEntry<bool>? Enabled { get; private set; }
 
+    internal static ConfigEntry<bool>? ShowTooltipPrices { get; private set; }
+
     internal static void Enable(Harmony harmony, ConfigFile config, ManualLogSource log)
     {
         _log = log;
@@ -32,11 +34,32 @@ internal static class QuickSellClient
             "Right Ctrl sells the hovered item to the trader paying the most, Right Shift lists it on the flea at the average price. The left-hand modifiers are ignored."
         );
 
+        ShowTooltipPrices = config.Bind(
+            "QuickSell",
+            "ShowTooltipPrices",
+            true,
+            "Adds the best trader price and the flea average to the item tooltip, in the menu and in raid."
+        );
+
         harmony.PatchAll(typeof(ItemUiContextUpdatePatch));
+
+        // Kept separate from the hotkey patch: a tooltip target that fails to resolve must not take
+        // selling down with it.
+        try
+        {
+            harmony.PatchAll(typeof(SimpleTooltipShowPatch));
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning($"QuickSell: tooltip price patch failed, prices are off: {ex.Message}");
+        }
+
         log.LogInfo("QuickSell: Right Ctrl sells to the best trader, Right Shift lists on the flea");
     }
 
     internal static bool IsEnabled => Enabled?.Value == true;
+
+    internal static bool IsTooltipEnabled => ShowTooltipPrices?.Value == true;
 
     internal static void Log(string message) => _log.LogInfo(message);
 
@@ -167,10 +190,54 @@ internal static class QuickSellClient
     }
 
     /// <summary>
+    /// The item the hovered tooltip describes. Prices are informational, so unlike
+    /// <see cref="HoveredItem"/> a pinned or worn item still shows them.
+    /// </summary>
+    internal static Item? TooltipItem()
+    {
+        if (!IsTooltipEnabled)
+        {
+            return null;
+        }
+
+        var context = ItemUiContext.Instance?.CurrentItemContext;
+        if (context == null || !IsPriceView(context.ViewType))
+        {
+            ReportPriceView(context?.ViewType);
+            return null;
+        }
+
+        return context.Item;
+    }
+
+    // One line per refused view type, so a missing price line names the screen it appeared on.
+    private static readonly System.Collections.Generic.HashSet<int> ReportedViews = new();
+
+    private static void ReportPriceView(EItemViewType? viewType)
+    {
+        if (viewType != null && ReportedViews.Count < 8 && ReportedViews.Add((int)viewType.Value))
+        {
+            Log($"QuickSell: tooltip prices skipped on view {viewType}");
+        }
+    }
+
+    private static bool IsPriceView(EItemViewType viewType)
+    {
+        return IsInventoryView(viewType)
+            || viewType == EItemViewType.ScavInventory
+            || viewType == EItemViewType.TradingPlayer
+            || viewType == EItemViewType.TradingTrader
+            || viewType == EItemViewType.TradingSell
+            || viewType == EItemViewType.Ragfair
+            || viewType == EItemViewType.Handbook
+            || viewType == EItemViewType.Quest;
+    }
+
+    /// <summary>
     /// The stash is reachable from the inventory screen and from the hideout; the handbook and
     /// trader screens show the same item tree but are not selling locations.
     /// </summary>
-    private static bool IsInventoryView(EItemViewType viewType)
+    internal static bool IsInventoryView(EItemViewType viewType)
     {
         return viewType == EItemViewType.Inventory
             || viewType == EItemViewType.Hideout

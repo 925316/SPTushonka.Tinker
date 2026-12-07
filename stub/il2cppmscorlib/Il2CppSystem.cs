@@ -71,6 +71,14 @@ namespace Il2CppSystem
     }
 }
 
+namespace Il2CppSystem.Threading
+{
+    /// <summary>Boxed value type in the interop assembly; only the name is needed to bind signatures.</summary>
+    public class CancellationToken : Object
+    {
+    }
+}
+
 namespace Il2CppSystem.Threading.Tasks
 {
     public class Task : Object

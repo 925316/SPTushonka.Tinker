@@ -9,7 +9,7 @@
         <RootNamespace>QuickSell.Client</RootNamespace>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
-        <Version>0.1.0</Version>
+        <Version>0.2.0</Version>
 
         <!-- Without this the framework name is appended and the dll lands in a net10.0
              subfolder, which BepInEx would still load but the layout gets confusing. -->

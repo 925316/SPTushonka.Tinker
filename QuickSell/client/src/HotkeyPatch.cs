@@ -57,6 +57,7 @@ internal static class Hotkeys
         if (session != null)
         {
             TraderSale.Preload(session);
+            PriceTooltip.EnsurePrices(session);
         }
 
         FleaSale.Tick();

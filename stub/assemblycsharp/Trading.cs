@@ -127,6 +127,11 @@ namespace EFT
     public interface IEftSession : EFT.Trading.ITradingSession
     {
         EFT.UI.Ragfair.RagFair RagFair { get; }
+
+        /// <summary>Whole flea price table keyed by template id, served by /client/items/prices.</summary>
+        void RagfairGetPrices(
+            Comfort.Common.Callback<Il2CppSystem.Collections.Generic.Dictionary<string, float>> callback
+        );
     }
 
     /// <summary>Nested owner: the real TraderSettings type name is EFT.GlobalConfiguration+TraderSettings.</summary>
