@@ -19,31 +19,23 @@ internal static class ItemUiContextUpdatePatch
 /// </summary>
 internal sealed class ModifierLatch
 {
-    private readonly UnityEngine.KeyCode _left;
-    private readonly UnityEngine.KeyCode _right;
+    private readonly UnityEngine.KeyCode _key;
     private bool _latched;
 
-    internal ModifierLatch(UnityEngine.KeyCode left, UnityEngine.KeyCode right)
+    internal ModifierLatch(UnityEngine.KeyCode key)
     {
-        _left = left;
-        _right = right;
+        _key = key;
     }
 
     internal bool Pressed()
     {
-        bool held = UnityEngine.Input.GetKey(_left) || UnityEngine.Input.GetKey(_right);
-        if (!held)
+        if (!UnityEngine.Input.GetKey(_key))
         {
             _latched = false;
             return false;
         }
 
-        if (_latched)
-        {
-            return false;
-        }
-
-        if (!UnityEngine.Input.GetKeyDown(_left) && !UnityEngine.Input.GetKeyDown(_right))
+        if (_latched || !UnityEngine.Input.GetKeyDown(_key))
         {
             return false;
         }
@@ -55,11 +47,9 @@ internal sealed class ModifierLatch
 
 internal static class Hotkeys
 {
-    private static readonly ModifierLatch TraderKey =
-        new(UnityEngine.KeyCode.LeftControl, UnityEngine.KeyCode.RightControl);
+    private static readonly ModifierLatch TraderKey = new(UnityEngine.KeyCode.RightControl);
 
-    private static readonly ModifierLatch FleaKey =
-        new(UnityEngine.KeyCode.LeftShift, UnityEngine.KeyCode.RightShift);
+    private static readonly ModifierLatch FleaKey = new(UnityEngine.KeyCode.RightShift);
 
     internal static void Tick()
     {

@@ -29,11 +29,11 @@ internal static class QuickSellClient
             "QuickSell",
             "Enabled",
             true,
-            "Ctrl sells the hovered item to the trader paying the most, Shift lists it on the flea at the average price."
+            "Right Ctrl sells the hovered item to the trader paying the most, Right Shift lists it on the flea at the average price. The left-hand modifiers are ignored."
         );
 
         harmony.PatchAll(typeof(ItemUiContextUpdatePatch));
-        log.LogInfo("QuickSell: Ctrl sells to the best trader, Shift lists on the flea");
+        log.LogInfo("QuickSell: Right Ctrl sells to the best trader, Right Shift lists on the flea");
     }
 
     internal static bool IsEnabled => Enabled?.Value == true;
