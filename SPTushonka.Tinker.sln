@@ -4,6 +4,10 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "QuestPass", "QuestPass", "{11111111-2222-3333-4444-555555555555}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "QuickSell", "QuickSell", "{22222222-3333-4444-5555-666666666666}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuickSell.Client", "QuickSell\client\QuickSell.Client.csproj", "{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}"
+EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuestPass.Client", "QuestPass\client\QuestPass.Client.csproj", "{3F2A1C4E-9B7D-4E61-8A2B-5C6D7E8F9A01}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QuestPass.Server", "QuestPass\server\QuestPass.Server.csproj", "{7B4D2E8F-1C3A-4F5B-9D6E-8A0B2C4D6E02}"
@@ -40,6 +44,10 @@ Global
 		{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -47,5 +55,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{3F2A1C4E-9B7D-4E61-8A2B-5C6D7E8F9A01} = {11111111-2222-3333-4444-555555555555}
 		{7B4D2E8F-1C3A-4F5B-9D6E-8A0B2C4D6E02} = {11111111-2222-3333-4444-555555555555}
+		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04} = {22222222-3333-4444-5555-666666666666}
 	EndGlobalSection
 EndGlobal

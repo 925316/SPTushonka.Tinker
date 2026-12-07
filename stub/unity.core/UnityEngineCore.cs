@@ -96,6 +96,15 @@ namespace UnityEngine
         }
     }
 
+    /// <summary>Values are baked into call sites.</summary>
+    public enum KeyCode
+    {
+        RightShift = 303,
+        LeftShift = 304,
+        RightControl = 305,
+        LeftControl = 306,
+    }
+
     public class Component : Object
     {
         public Transform transform { get; }
@@ -130,6 +139,8 @@ namespace UnityEngine
     public class GameObject : Object
     {
         public bool activeSelf { get; }
+
+        public bool activeInHierarchy { get; }
 
         public GameObject()
         {

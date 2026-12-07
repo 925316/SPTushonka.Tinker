@@ -51,6 +51,16 @@ public class ItemUiContext
 {
     public static ItemUiContext Instance { get; set; }
 
+    public EFT.IEftSession Session { get; set; }
+
+    public EFT.InventoryLogic.ItemContext CurrentItemContext { get; set; }
+
+    public EFT.InventoryLogic.ItemController _itemController { get; set; }
+
+    public void Update()
+    {
+    }
+
     /// <summary>Parameter names and optional defaults must match so named arguments bind.</summary>
     public DialogWindowContext ShowMessageWindow(
         string description,

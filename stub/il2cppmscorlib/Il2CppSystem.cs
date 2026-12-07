@@ -25,6 +25,69 @@ namespace Il2CppSystem
             return default;
         }
     }
+
+    /// <summary>Class like Func: the real type is an interop wrapper with op_Implicit(System.Action).</summary>
+    public class Action : MulticastDelegate
+    {
+        public void Invoke()
+        {
+        }
+
+        public static implicit operator Action(System.Action action)
+        {
+            return null;
+        }
+    }
+
+    public class Action<T> : MulticastDelegate
+    {
+        public void Invoke(T arg)
+        {
+        }
+
+        public static implicit operator Action<T>(System.Action<T> action)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Boxed value type in the interop assembly; HasValue/Value are the real property names.</summary>
+    public class Nullable<T> : Object
+    {
+        public bool HasValue
+        {
+            get { return false; }
+        }
+
+        public T Value
+        {
+            get { return default; }
+        }
+
+        public T GetValueOrDefault()
+        {
+            return default;
+        }
+    }
+}
+
+namespace Il2CppSystem.Threading.Tasks
+{
+    public class Task : Object
+    {
+        public bool IsCompleted
+        {
+            get { return false; }
+        }
+    }
+
+    public class Task<TResult> : Task
+    {
+        public TResult Result
+        {
+            get { return default; }
+        }
+    }
 }
 
 namespace Il2CppSystem.Collections.Generic
@@ -40,5 +103,16 @@ namespace Il2CppSystem.Collections.Generic
         {
             get { return 0; }
         }
+
+        public bool TryGetValue(TKey key, out TValue value)
+        {
+            value = default;
+            return false;
+        }
+    }
+
+    /// <summary>Implements the managed interface in the real assembly, so foreach binds to it.</summary>
+    public interface IEnumerable<T> : System.Collections.Generic.IEnumerable<T>
+    {
     }
 }

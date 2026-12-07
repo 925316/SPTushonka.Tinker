@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile-time surface of UnityEngine.InputLegacyModule. UnityEngine.Input lives here,
+       not in CoreModule, so it needs its own assembly identity. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>UnityEngine.InputLegacyModule</AssemblyName>
+    <RootNamespace>UnityEngine</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0</Version>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
+    <ProjectReference Include="..\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj" />
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
+  </ItemGroup>
+
+</Project>

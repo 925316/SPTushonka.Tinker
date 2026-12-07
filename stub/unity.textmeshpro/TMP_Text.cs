@@ -13,4 +13,9 @@ namespace TMPro
     public class TextMeshProUGUI : TMP_Text
     {
     }
+
+    public class TMP_InputField : UnityEngine.UI.Selectable
+    {
+        public bool isFocused { get; }
+    }
 }

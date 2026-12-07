@@ -82,4 +82,35 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
             get { return default!; }
         }
     }
+
+    /// <summary>The ctor taking T[] is the one to use for method arguments.</summary>
+    public class Il2CppReferenceArray<T> : Il2CppArrayBase<T>
+    {
+        public Il2CppReferenceArray()
+        {
+        }
+
+        public Il2CppReferenceArray(int size)
+        {
+        }
+
+        public Il2CppReferenceArray(T[] array)
+        {
+        }
+    }
+
+    public class Il2CppStringArray : Il2CppArrayBase<string>
+    {
+        public Il2CppStringArray()
+        {
+        }
+
+        public Il2CppStringArray(int size)
+        {
+        }
+
+        public Il2CppStringArray(string[] array)
+        {
+        }
+    }
 }

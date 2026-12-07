@@ -3,6 +3,13 @@ namespace UnityEngine.EventSystems
     public class UIBehaviour : UnityEngine.MonoBehaviour
     {
     }
+
+    public class EventSystem : UIBehaviour
+    {
+        public static EventSystem current { get; set; }
+
+        public UnityEngine.GameObject currentSelectedGameObject { get; }
+    }
 }
 
 namespace UnityEngine.UI
