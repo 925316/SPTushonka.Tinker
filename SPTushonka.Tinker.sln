@@ -18,6 +18,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LootFlow", "LootFlow\LootFl
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PriceSync", "PriceSync\PriceSync.csproj", "{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SeasonFlow", "SeasonFlow\SeasonFlow.csproj", "{7E2B3F5A-9C1D-4B6E-8A3F-6D0C2B4E8A10}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -44,6 +46,10 @@ Global
 		{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5B7C9E11-3A42-4D88-9F60-2C7E1A4B6D08}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E2B3F5A-9C1D-4B6E-8A3F-6D0C2B4E8A10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E2B3F5A-9C1D-4B6E-8A3F-6D0C2B4E8A10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E2B3F5A-9C1D-4B6E-8A3F-6D0C2B4E8A10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E2B3F5A-9C1D-4B6E-8A3F-6D0C2B4E8A10}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8C1E4A27-5D3B-4E92-A076-1F2B9C4D5E04}.Release|Any CPU.ActiveCfg = Release|Any CPU
