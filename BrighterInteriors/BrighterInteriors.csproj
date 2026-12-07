@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Client-only pack. Built against the compile-time stubs under stub\, so the build needs
+         no game install; at runtime BepInEx has already loaded the real assemblies, whose
+         identities match the stubs. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <AssemblyName>BrighterInteriors</AssemblyName>
+        <RootNamespace>BrighterInteriors</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <Version>1.0.0</Version>
+
+        <!-- Without this the framework name is appended and the dll lands in a net10.0
+             subfolder under BepInEx\plugins. -->
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+        <!-- The project sits one level below the repository root, and Build mirrors the game
+             root so one copy deploys it. -->
+        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\BepInEx\plugins\$(AssemblyName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(AssemblyName)\$(Configuration)\</IntermediateOutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\stub\bepinex.core\BepInExCoreStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\bepinex.unity.il2cpp\BepInExUnityIl2CppStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\harmony\HarmonyStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <!-- Listed only to stop it being copied into the plugin folder through the reference
+             above: a stub next to the plugin would shadow the real interop assembly. -->
+        <ProjectReference Include="..\stub\il2cppmscorlib\Il2CppMscorlibStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.core\UnityCoreStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+    </ItemGroup>
+
+</Project>

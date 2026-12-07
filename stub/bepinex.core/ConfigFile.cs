@@ -6,6 +6,11 @@ public class ConfigFile
     {
         return new ConfigEntry<T>();
     }
+
+    public ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, ConfigDescription configDescription)
+    {
+        return new ConfigEntry<T>();
+    }
 }
 
 public class ConfigEntry<T>

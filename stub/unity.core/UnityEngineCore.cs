@@ -45,6 +45,11 @@ namespace UnityEngine
         {
             get { return new Color(1f, 1f, 1f, 1f); }
         }
+
+        public static Color operator *(Color a, float b)
+        {
+            return new Color(a.r * b, a.g * b, a.b * b, a.a * b);
+        }
     }
 
     public class Object : Il2CppObjectBase

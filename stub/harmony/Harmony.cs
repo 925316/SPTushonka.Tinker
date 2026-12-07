@@ -13,6 +13,17 @@ public class Harmony : IDisposable
         Id = id;
     }
 
+    public MethodInfo Patch(
+        MethodBase original,
+        HarmonyMethod prefix = null,
+        HarmonyMethod postfix = null,
+        HarmonyMethod transpiler = null,
+        HarmonyMethod finalizer = null,
+        HarmonyMethod ilmanipulator = null)
+    {
+        return null!;
+    }
+
     public void PatchAll()
     {
     }
@@ -31,6 +42,17 @@ public class Harmony : IDisposable
     }
 
     public void Dispose()
+    {
+    }
+}
+
+public class HarmonyMethod
+{
+    public HarmonyMethod()
+    {
+    }
+
+    public HarmonyMethod(MethodInfo method)
     {
     }
 }
