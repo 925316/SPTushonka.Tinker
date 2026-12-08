@@ -1,0 +1,311 @@
+# Continuous deployment. Every push to master works out which packs actually changed, rebuilds only
+# those, and updates their zips on a single rolling release. Untouched packs keep the asset they
+# already had, so a one-pack fix produces one changed download.
+#
+# Each zip holds the tree from the game root (BepInEx/plugins/... or SPT_Runtime/user/mods/...), so
+# extracting it over the install is the whole installation step.
+
+name: release
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: Rebuild and republish every pack
+        type: boolean
+        default: false
+
+jobs:
+  # Reads the pack table once and outputs the selected packs as JSON, including the version taken
+  # from each csproj, so no later step has to parse a project file or map a folder name again.
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      packs: ${{ steps.diff.outputs.packs }}
+      any: ${{ steps.diff.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out which packs changed
+        id: diff
+        shell: pwsh
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REBUILD_ALL: ${{ inputs.rebuild_all }}
+        run: |
+          # Path is the source folder a change is matched against, Project is what gets built, and
+          # Root is where the built folder lands inside the game root.
+          $packs = @(
+            @{ Name = 'BrighterInteriors'; Path = 'BrighterInteriors'; Project = 'BrighterInteriors/BrighterInteriors.csproj'; Root = 'BepInEx/plugins' }
+            @{ Name = 'LootFlow';          Path = 'LootFlow';          Project = 'LootFlow/LootFlow.csproj';                   Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'MapAccess';         Path = 'MapAccess';         Project = 'MapAccess/MapAccess.csproj';                 Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'PriceSync';         Path = 'PriceSync';         Project = 'PriceSync/PriceSync.csproj';                 Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'QuestPass.Client';  Path = 'QuestPass/client';  Project = 'QuestPass/client/QuestPass.Client.csproj';   Root = 'BepInEx/plugins' }
+            @{ Name = 'QuestPass.Server';  Path = 'QuestPass/server';  Project = 'QuestPass/server/QuestPass.Server.csproj';   Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'QuickSell.Client';  Path = 'QuickSell/client';  Project = 'QuickSell/client/QuickSell.Client.csproj';   Root = 'BepInEx/plugins' }
+            @{ Name = 'SeasonFlow';        Path = 'SeasonFlow';        Project = 'SeasonFlow/SeasonFlow.csproj';               Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'TarWallet';         Path = 'TarWallet';         Project = 'TarWallet/TarWallet.csproj';                 Root = 'SPT_Runtime/user/mods' }
+          )
+
+          # Anything shared by every project invalidates all of them.
+          $shared = @(
+            'stub/'
+            'Directory.Build.props'
+            'SPTushonka.Tinker.sln'
+            'global.json'
+          )
+
+          $rebuildAll = $env:REBUILD_ALL -eq 'true'
+          $before = $env:BEFORE
+          $changed = @()
+          if (-not $before -or $before -match '^0+$') {
+            Write-Host 'No usable base commit, treating this as a full rebuild.'
+            $rebuildAll = $true
+          } else {
+            $changed = @(git diff --name-only $before $env:AFTER)
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "git diff against $before failed, treating this as a full rebuild."
+              $rebuildAll = $true
+              $changed = @()
+            }
+          }
+          $changed = @($changed | Where-Object { $_ })
+          Write-Host "Changed files: $($changed.Count)"
+
+          foreach ($prefix in $shared) {
+            if ($changed | Where-Object { $_ -eq $prefix -or $_.StartsWith($prefix) }) {
+              Write-Host "Shared path '$prefix' changed, rebuilding every pack."
+              $rebuildAll = $true
+              break
+            }
+          }
+
+          if ($rebuildAll) {
+            $selected = $packs
+          } else {
+            $selected = $packs | Where-Object {
+              $path = $_.Path
+              $changed | Where-Object { $_ -eq $path -or $_.StartsWith("$path/") }
+            }
+          }
+
+          $selected = @($selected)
+          if ($selected.Count -eq 0) {
+            Write-Host 'No pack source changed.'
+            'packs=[]' >> $env:GITHUB_OUTPUT
+            'any=false' >> $env:GITHUB_OUTPUT
+            return
+          }
+
+          $withVersion = foreach ($pack in $selected) {
+            $version = ([xml](Get-Content $pack.Project -Raw)).Project.PropertyGroup |
+              ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1
+            if (-not $version) { throw "No <Version> in $($pack.Project)" }
+            $pack + @{ Version = $version }
+          }
+
+          $json = ConvertTo-Json -InputObject @($withVersion) -Compress -Depth 5
+          Write-Host "Selected: $((@($withVersion) | ForEach-Object { "$($_.Name) $($_.Version)" }) -join ', ')"
+          "packs=$json" >> $env:GITHUB_OUTPUT
+          'any=true' >> $env:GITHUB_OUTPUT
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJSON(needs.detect.outputs.packs) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      - name: Build ${{ matrix.pack.Name }}
+        shell: pwsh
+        env:
+          PROJECT: ${{ matrix.pack.Project }}
+        run: |
+          dotnet build $env:PROJECT -c Release -warnaserror
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # The zip holds the tree from the game root, so extracting it over the install is the whole
+      # installation step. Entries are written explicitly instead of through Compress-Archive,
+      # because that cmdlet emits backslash separators on Windows PowerShell and some unzip tools
+      # then produce one flat file whose name contains backslashes.
+      - name: Package ${{ matrix.pack.Name }}
+        shell: pwsh
+        env:
+          PACK: ${{ matrix.pack.Name }}
+          ROOT: ${{ matrix.pack.Root }}
+          VERSION: ${{ matrix.pack.Version }}
+        run: |
+          $built = "Build/Release/$env:ROOT/$env:PACK"
+          if (-not (Test-Path $built)) { throw "Nothing was built at $built" }
+
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip = Join-Path (Get-Location) "dist/$env:PACK-$env:VERSION.zip"
+          Remove-Item $zip -ErrorAction SilentlyContinue
+
+          Add-Type -AssemblyName System.IO.Compression
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $source = (Resolve-Path $built).Path
+          $prefix = "$env:ROOT/$env:PACK"
+          $archive = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
+          try {
+            Get-ChildItem $source -Recurse -File | ForEach-Object {
+              $relative = $_.FullName.Substring($source.Length + 1).Replace('\', '/')
+              [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $archive, $_.FullName, "$prefix/$relative")
+            }
+          } finally {
+            $archive.Dispose()
+          }
+
+          Write-Host "$(Split-Path -Leaf $zip)  $((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-${{ matrix.pack.Name }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [detect, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pack-*
+          merge-multiple: true
+          path: dist
+
+      - name: Publish rolling release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKS: ${{ needs.detect.outputs.packs }}
+          SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          tag=latest
+          mapfile -t names < <(jq -r '.[].Name' <<<"$PACKS")
+          echo "Packs in this run: ${names[*]}"
+
+          if [ -n "$BEFORE" ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
+            range="$BEFORE..$SHA"
+          else
+            range=""
+          fi
+
+          # Notes: one table for what was rebuilt, then the commits that touched each pack.
+          notes=$(mktemp)
+          {
+            echo "Automated build of \`${SHA:0:7}\`. Every zip holds the tree from the game root, so"
+            echo "extract it over the install."
+            echo
+            echo "## Rebuilt in this run"
+            echo
+            echo "| Pack | Version | Deploy to |"
+            echo "| --- | --- | --- |"
+            jq -r '.[] | "| \(.Name) | `\(.Version)` | `\(.Root)/` |"' <<<"$PACKS"
+            echo
+            echo "## Changes"
+          } > "$notes"
+
+          for name in "${names[@]}"; do
+            path=$(jq -r --arg n "$name" '.[] | select(.Name == $n) | .Path' <<<"$PACKS")
+            {
+              echo
+              echo "### $name"
+              echo
+            } >> "$notes"
+            # An empty pathspec makes git log fail, and the failure would be swallowed below into
+            # a wrong "shared build change" line, so skip the log entirely in that case.
+            log=""
+            if [ -n "$path" ]; then
+              if [ -n "$range" ]; then
+                log=$(git log --format='- %h %s' "$range" -- "$path" || true)
+              else
+                log=$(git log --format='- %h %s' -10 -- "$path" || true)
+              fi
+            fi
+            if [ -n "$log" ]; then
+              echo "$log" >> "$notes"
+            else
+              echo "Shared build change only." >> "$notes"
+            fi
+          done
+
+          if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $tag exists, updating it."
+          else
+            echo "Creating release $tag."
+            gh release create "$tag" --repo "$REPO" --target "$SHA" \
+              --title "Latest build" --notes-file "$notes"
+          fi
+
+          # Drop this pack's previous zip so a version bump does not leave two of them behind.
+          # The match runs in bash rather than through gh --jq, so a filter that silently passed
+          # every asset through would not wipe the whole release before re-uploading.
+          existing=$(mktemp)
+          gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[].name' > "$existing"
+          for name in "${names[@]}"; do
+            while IFS= read -r asset; do
+              case "$asset" in
+                "$name"-*.zip)
+                  echo "Removing stale asset $asset"
+                  gh release delete-asset "$tag" "$asset" --repo "$REPO" --yes
+                  ;;
+              esac
+            done < "$existing"
+          done
+          rm -f "$existing"
+
+          for zip in dist/*.zip; do
+            gh release upload "$tag" "$zip" --repo "$REPO" --clobber
+          done
+
+          {
+            echo
+            echo "## All downloads"
+            echo
+            echo "| Asset | Bytes | SHA256 |"
+            echo "| --- | --- | --- |"
+            gh release view "$tag" --repo "$REPO" --json assets \
+              --jq '.assets[] | "| \(.name) | \(.size) | \(.digest // "n/a") |"'
+            echo
+            echo "Built by [run]($RUN_URL) from \`${SHA:0:7}\`."
+          } >> "$notes"
+
+          gh release edit "$tag" --repo "$REPO" --title "Latest build" --notes-file "$notes"
+
+          # Move the rolling tag onto this commit so the release page links to the built tree.
+          gh api -X DELETE "repos/$REPO/git/refs/tags/$tag" || true
+          gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$SHA" >/dev/null
+          gh release edit "$tag" --repo "$REPO" --draft=false --latest

@@ -1,0 +1,44 @@
+# Pull-request gate. Builds every pack, so a change to a shared stub cannot land while one of the
+# nine projects no longer compiles. No artifacts, no release.
+
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      - name: Build
+        run: dotnet build SPTushonka.Tinker.sln -c Release -warnaserror
+
+      # The stubs are compile-time only, so a stub assembly reaching the output folder means a
+      # reference lost its <Private>false</Private> and would shadow the real one at runtime.
+      - name: No stub leaked into the output
+        shell: pwsh
+        run: |
+          $leaked = Get-ChildItem Build/Release -Recurse -File -Include *.dll |
+            Where-Object { $_.Name -in @(
+              'Assembly-CSharp.dll', 'BepInEx.Core.dll', 'BepInEx.Unity.IL2CPP.dll', 'Comfort.dll',
+              '0Harmony.dll', 'Il2CppInterop.Runtime.dll', 'Il2Cppmscorlib.dll',
+              'Unity.TextMeshPro.dll', 'UnityEngine.CoreModule.dll',
+              'UnityEngine.InputLegacyModule.dll', 'UnityEngine.UI.dll') }
+          if ($leaked) {
+            $leaked | ForEach-Object { Write-Host "::error::stub leaked into output: $($_.FullName)" }
+            exit 1
+          }
+          Write-Host 'No stub assemblies in the output.'
