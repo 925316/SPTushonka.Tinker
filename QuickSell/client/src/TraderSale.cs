@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.Trading;
@@ -17,7 +18,7 @@ internal static class TraderSale
     private const long PendingTimeoutMs = 1500;
     private const long RefreshCooldownMs = 2000;
 
-    private static readonly System.Collections.Generic.List<Trader> Traders = new();
+    private static readonly List<Trader> Traders = new();
 
     private static IEftSession? _preloadedSession;
     private static Trader? _firstTrader;
@@ -34,7 +35,7 @@ internal static class TraderSale
     /// </summary>
     internal static void Preload(IEftSession session)
     {
-        if (EFT.InGameStatus.InRaid)
+        if (InGameStatus.InRaid)
         {
             // The menu-time set is the one whose _supplyData is still loaded, which is what the
             // tooltip and the Ctrl press read, so it is kept. A raid entered without any set gets
@@ -226,8 +227,7 @@ internal static class TraderSale
     internal static int Version { get; private set; }
 
     // A hovered item asks every trader, so one that throws would fill the log once per hover.
-    private static readonly System.Collections.Generic.HashSet<string> Warned =
-        new(StringComparer.Ordinal);
+    private static readonly HashSet<string> Warned = new(StringComparer.Ordinal);
 
     private static void WarnOnce(string traderId, Exception ex)
     {
@@ -393,7 +393,7 @@ internal static class TraderSale
             var courses = trader._supplyData?.CurrencyCourses;
             if (courses != null)
             {
-                string id = EFT.InventoryLogic.CurrencyUtil.GetCurrencyId(currency);
+                string id = CurrencyUtil.GetCurrencyId(currency);
                 if (courses.TryGetValue(id, out double course) && course > 0)
                 {
                     return course;
@@ -402,7 +402,6 @@ internal static class TraderSale
         }
         catch
         {
-            // Fall through: the trader is then compared on its raw amount.
         }
 
         return 1d;

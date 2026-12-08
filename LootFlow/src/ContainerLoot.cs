@@ -17,8 +17,8 @@ using SPTarkov.Server.Core.Utils.Cloners;
 
 namespace LootFlow;
 
-// Fills a bag or case that spawned as loot. Doing it here means SPT's own generation pipeline stays
-// intact: the contents are appended once the item itself has been built.
+// This runs after SPT has built the item itself, which is what keeps its generation pipeline intact:
+// the contents are only ever appended to something that already exists.
 [Injectable(InjectionType.Singleton)]
 public sealed class ContainerLoot(
     TemplateTable templateTable,

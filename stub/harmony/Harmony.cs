@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace HarmonyLib;
 
-public class Harmony : IDisposable
+public class Harmony
 {
     public string Id { get; }
 
@@ -24,10 +24,6 @@ public class Harmony : IDisposable
         return null!;
     }
 
-    public void PatchAll()
-    {
-    }
-
     public void PatchAll(Type type)
     {
     }
@@ -40,18 +36,10 @@ public class Harmony : IDisposable
     public void UnpatchSelf()
     {
     }
-
-    public void Dispose()
-    {
-    }
 }
 
 public class HarmonyMethod
 {
-    public HarmonyMethod()
-    {
-    }
-
     public HarmonyMethod(MethodInfo method)
     {
     }
@@ -67,10 +55,6 @@ public class HarmonyPatch : Attribute
     public HarmonyPatch(Type declaringType, string methodName)
     {
     }
-
-    public HarmonyPatch(string methodName)
-    {
-    }
 }
 
 [AttributeUsage(AttributeTargets.Method)]
@@ -80,15 +64,5 @@ public class HarmonyPrefix : Attribute
 
 [AttributeUsage(AttributeTargets.Method)]
 public class HarmonyPostfix : Attribute
-{
-}
-
-[AttributeUsage(AttributeTargets.Method)]
-public class HarmonyTranspiler : Attribute
-{
-}
-
-[AttributeUsage(AttributeTargets.Method)]
-public class HarmonyFinalizer : Attribute
 {
 }

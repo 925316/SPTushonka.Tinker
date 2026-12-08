@@ -11,9 +11,4 @@ public class ProfileVariablesStorage
     public void SetVariableValue(EFT.MongoID variableId, int value)
     {
     }
-
-    public int GetVariableValue(EFT.MongoID variableId)
-    {
-        return 0;
-    }
 }

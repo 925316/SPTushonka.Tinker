@@ -16,10 +16,6 @@ public class QuestObjectiveView : ObjectiveView<QuestObjectiveView>
 {
     public DefaultUIButton _handoverButton { get; set; }
 
-    public EFT.Quests.QuestController _questController { get; set; }
-
-    public EFT.InventoryLogic.ItemController _itemController { get; set; }
-
     public void Show(
         EFT.Quests.Quest quest,
         EFT.Quests.Condition condition,
@@ -63,11 +59,6 @@ public class SimpleTooltip : UnityEngine.MonoBehaviour
     public void SetText(string text)
     {
     }
-}
-
-/// <summary>The item card; derives from SimpleTooltip, which is what the type check relies on.</summary>
-public class ItemTooltip : SimpleTooltip
-{
 }
 
 public class ItemUiContext

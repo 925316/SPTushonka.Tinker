@@ -11,8 +11,4 @@ public class ManualLogSource
     public void LogError(object data) { }
 
     public void LogWarning(object data) { }
-
-    public void LogMessage(object data) { }
-
-    public void LogDebug(object data) { }
 }

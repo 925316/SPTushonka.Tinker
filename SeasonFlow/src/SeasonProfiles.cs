@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SPTarkov.Server.Core.Models.Enums;
 
 namespace SeasonFlow;
@@ -53,20 +54,8 @@ internal static class SeasonProfiles
         [Season.SPRING] = -8,
     };
 
-    internal static int YearDays
-    {
-        get
-        {
-            var days = 0;
-
-            foreach (var season in Cycle)
-            {
-                days += Days[season];
-            }
-
-            return days;
-        }
-    }
+    // Derived from Days instead of a literal, so the year length is stated in exactly one place.
+    internal static readonly int YearDays = Cycle.Sum(season => Days[season]);
 
     internal static double OffsetOf(Season season)
     {

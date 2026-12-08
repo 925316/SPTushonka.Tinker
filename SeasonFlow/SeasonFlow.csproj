@@ -1,17 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <AssemblyName>SeasonFlow</AssemblyName>
-        <RootNamespace>SeasonFlow</RootNamespace>
-        <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <Version>0.1.0</Version>
 
-        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-
-        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\SPT_Runtime\user\mods\$(AssemblyName)\</OutputPath>
-        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(AssemblyName)\$(Configuration)\</IntermediateOutputPath>
+        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\SPT_Runtime\user\mods\$(MSBuildProjectName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
     </PropertyGroup>
 
     <ItemGroup>

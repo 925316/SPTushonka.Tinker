@@ -1,0 +1,15 @@
+<Project>
+
+  <!-- Settings every project shares. The stub projects under stub\ import this file from their own
+       Directory.Build.props and override the two values that differ. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+
+    <!-- Without this the framework name is appended and each dll lands in a net10.0 subfolder,
+         which BepInEx still loads but the layout stops mirroring the game root. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+</Project>

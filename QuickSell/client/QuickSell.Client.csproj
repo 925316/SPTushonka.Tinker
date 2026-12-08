@@ -1,24 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Client half of QuickSell. Built against the compile-time stubs under stub\, so the
-         build needs no game install; at runtime BepInEx has already loaded the real
-         assemblies, whose identities match the stubs. -->
+    <!-- Client half of QuickSell. Built against the compile-time stubs under stub\, so the build
+         needs no game install; at runtime BepInEx has already loaded the real assemblies, whose
+         identities match the stubs. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <AssemblyName>QuickSell.Client</AssemblyName>
-        <RootNamespace>QuickSell.Client</RootNamespace>
-        <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <Version>0.2.1</Version>
 
-        <!-- Without this the framework name is appended and the dll lands in a net10.0
-             subfolder, which BepInEx would still load but the layout gets confusing. -->
-        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-
-        <!-- The project sits two levels below the repository root; Build mirrors the game
-             root so one copy deploys it. -->
-        <OutputPath>$(MSBuildThisFileDirectory)..\..\Build\$(Configuration)\BepInEx\plugins\$(AssemblyName)\</OutputPath>
-        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\Build\Intermediate\$(AssemblyName)\$(Configuration)\</IntermediateOutputPath>
+        <!-- Build mirrors the game root, so one copy deploys the pack. -->
+        <OutputPath>$(MSBuildThisFileDirectory)..\..\Build\$(Configuration)\BepInEx\plugins\$(MSBuildProjectName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\Build\Intermediate\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
     </PropertyGroup>
 
     <ItemGroup>
@@ -34,10 +24,12 @@
         <ProjectReference Include="..\..\stub\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj">
             <Private>false</Private>
         </ProjectReference>
-        <ProjectReference Include="..\..\stub\il2cppmscorlib\Il2CppMscorlibStub.csproj">
+        <!-- Listed only to stop it being copied into the plugin folder: Assembly-CSharp binds
+             through it, and a stub next to the plugin would shadow BepInEx\interop\Comfort.dll. -->
+        <ProjectReference Include="..\..\stub\comfort\ComfortStub.csproj">
             <Private>false</Private>
         </ProjectReference>
-        <ProjectReference Include="..\..\stub\comfort\ComfortStub.csproj">
+        <ProjectReference Include="..\..\stub\il2cppmscorlib\Il2CppMscorlibStub.csproj">
             <Private>false</Private>
         </ProjectReference>
         <ProjectReference Include="..\..\stub\unity.core\UnityCoreStub.csproj">

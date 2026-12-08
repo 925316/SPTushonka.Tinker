@@ -16,8 +16,8 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace PriceSync;
 
-// Replaces the flea prices SPT derives from the handbook with the live market average, and keeps
-// them current while the server runs.
+// SPT's handbook prices are only a fallback; the live market average is what the flea should charge,
+// and it has to be refreshed while the server stays up.
 [Injectable(InjectionType.Singleton)]
 public sealed class LiveFlea(ISptLogger<Entry> logger, TemplateTable templateTable) : IOnUpdate
 {

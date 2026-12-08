@@ -157,10 +157,7 @@ internal static class QuickSellClient
         }
     }
 
-    /// <summary>
-    /// The item under the cursor, or null when this press must be ignored. Refusals the player did
-    /// not ask about stay silent.
-    /// </summary>
+    /// <summary>Refusals the player did not ask about stay silent.</summary>
     internal static Item? HoveredItem()
     {
         if (!IsEnabled || EFT.InGameStatus.InRaid || IsTextInputFocused())

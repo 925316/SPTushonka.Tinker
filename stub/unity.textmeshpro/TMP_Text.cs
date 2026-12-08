@@ -16,6 +16,5 @@ namespace TMPro
 
     public class TMP_InputField : UnityEngine.UI.Selectable
     {
-        public bool isFocused { get; }
     }
 }

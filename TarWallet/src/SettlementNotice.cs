@@ -21,6 +21,6 @@ internal static class SettlementNotice
 
     internal static void Return(MongoId sessionId, int amount)
     {
-        Pending.AddOrUpdate(sessionId.ToString(), amount, (_, existing) => existing + amount);
+        Queue(sessionId, amount);
     }
 }

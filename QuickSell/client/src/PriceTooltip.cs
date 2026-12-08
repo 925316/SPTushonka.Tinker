@@ -177,7 +177,7 @@ internal static class PriceTooltip
         {
             _logged = true;
             QuickSellClient.Log(
-                $"QuickSell: tooltip prices active for {itemId}, raid={EFT.InGameStatus.InRaid}"
+                $"QuickSell: tooltip prices active for {itemId}, raid={InGameStatus.InRaid}"
             );
         }
 
@@ -204,7 +204,7 @@ internal static class PriceTooltip
                 return;
             }
         }
-        else if (EFT.InGameStatus.InRaid || now - _fetchedAt < RefreshIntervalMs)
+        else if (InGameStatus.InRaid || now - _fetchedAt < RefreshIntervalMs)
         {
             return;
         }
@@ -259,7 +259,7 @@ internal static class PriceTooltip
 
         _reportedEmpty = true;
         QuickSellClient.Log(
-            $"QuickSell: tooltip prices empty for {item.Id}, raid={EFT.InGameStatus.InRaid}, "
+            $"QuickSell: tooltip prices empty for {item.Id}, raid={InGameStatus.InRaid}, "
                 + $"table={(_fleaTable == null ? "missing" : "loaded")}, traders={TraderSale.Count}, "
                 + $"supply={(!TraderSale.AnyPriceMissing() ? "loaded" : "missing")}, "
                 + $"fleaAllowed={item.CanSellOnRagfair}"
@@ -323,7 +323,6 @@ internal static class PriceTooltip
         return text.ToString();
     }
 
-    /// <summary>Money in the colour for its value; the label keeps the trader's own colour.</summary>
     private static string Price(double roubles)
     {
         return "<color=#" + PriceTier.ColorOf(roubles) + ">" + Money(roubles) + "</color>";

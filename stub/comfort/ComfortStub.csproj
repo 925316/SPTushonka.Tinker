@@ -1,16 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Compile-time surface of Comfort. Callback and IResult are needed by the trading and
-       ragfair APIs, and Comfort is its own assembly, so it gets its own identity. -->
+  <!-- Compile-time surface of Comfort. Callback and IResult are needed by the trading and ragfair
+       APIs, and Comfort is its own assembly, so it gets its own identity. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Comfort</AssemblyName>
     <RootNamespace>Comfort</RootNamespace>
     <AssemblyVersion>1.0.0.4</AssemblyVersion>
     <FileVersion>1.0.0.4</FileVersion>
     <Version>1.0.0.4</Version>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>

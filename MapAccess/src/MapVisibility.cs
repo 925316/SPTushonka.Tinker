@@ -10,13 +10,13 @@ internal static class MapVisibility
     // (level variants of maps that already have a button), Develop (Arena) and Factory_event /
     // Laboratory_event (duplicates of live maps) stay out: revealing them gives a button that leads
     // nowhere.
-    private static readonly Reveal[] Hidden =
+    private static readonly string[] Hidden =
     [
         // The keycard and the 900s main exit timer are left alone.
-        new("labyrinth", false),
+        "labyrinth",
 
         // The entry key is left alone.
-        new("icebreaker", false),
+        "icebreaker",
     ];
 
     internal static IReadOnlyList<string> RevealedIds { get; private set; } = [];
@@ -25,20 +25,15 @@ internal static class MapVisibility
     {
         var ids = new List<string>(Hidden.Length);
 
-        foreach (var reveal in Hidden)
+        foreach (var key in Hidden)
         {
-            var location = table.GetLocation(reveal.Key)?.Base;
+            var location = table.GetLocation(key)?.Base;
             if (location is null)
             {
                 continue;
             }
 
             RevealLocation(location);
-
-            if (reveal.OpenExits)
-            {
-                OpenExits(location);
-            }
 
             ids.Add(location.Id);
         }
@@ -108,6 +103,4 @@ internal static class MapVisibility
             exit.ChancePVE = 100;
         }
     }
-
-    private sealed record Reveal(string Key, bool OpenExits);
 }

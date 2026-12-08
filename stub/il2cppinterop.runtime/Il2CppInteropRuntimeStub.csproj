@@ -3,14 +3,11 @@
   <!-- Compile-time surface of Il2CppInterop.Runtime. Every interop type derives from
        Il2CppObjectBase, so the game stubs need its shape. Version must match. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Il2CppInterop.Runtime</AssemblyName>
     <RootNamespace>Il2CppInterop.Runtime</RootNamespace>
     <AssemblyVersion>1.6.11.0</AssemblyVersion>
     <FileVersion>1.6.11.0</FileVersion>
     <Version>1.6.11</Version>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>

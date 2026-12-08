@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EFT;
+using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.Ragfair;
@@ -167,7 +168,7 @@ internal static class FleaSale
             Il2CppSystem.Action callback = (Action)(
                 () =>
                 {
-                    QuickSellClient.Notify($"QuickSell: listed for {price:N0} \u20BD ({stack} pcs)", EFT.Communications.ENotificationIconType.RagFair);
+                    QuickSellClient.Notify($"QuickSell: listed for {price:N0} \u20BD ({stack} pcs)", ENotificationIconType.RagFair);
                     QuickSellClient.Log($"QuickSell: listed item {itemId} for {price} roubles");
                 }
             );

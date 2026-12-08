@@ -2,14 +2,11 @@
 
   <!-- Compile-time surface of UnityEngine.UI (uGUI). Real assembly is loaded by the game. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>UnityEngine.UI</AssemblyName>
     <RootNamespace>UnityEngine.UI</RootNamespace>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.0</FileVersion>
     <Version>1.0.0</Version>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>

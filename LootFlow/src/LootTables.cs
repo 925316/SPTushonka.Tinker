@@ -12,8 +12,7 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace LootFlow;
 
-// The part of the preset that rewrites the loot tables rather than building items: multipliers, the
-// marked and Ref room pools and the bag grid filters.
+// Rewrites the loot tables in place. Nothing here builds items, that is ContainerLoot's job.
 [Injectable(InjectionType.Singleton)]
 public sealed class LootTables(LocationTable locationTable, LocationConfig locationConfig, TemplateTable templateTable, ItemHelper itemHelper)
 {

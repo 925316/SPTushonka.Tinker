@@ -1,24 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Client-only pack. Built against the compile-time stubs under stub\, so the build needs
-         no game install; at runtime BepInEx has already loaded the real assemblies, whose
-         identities match the stubs. -->
+    <!-- Client-only pack. Built against the compile-time stubs under stub\, so the build needs no
+         game install; at runtime BepInEx has already loaded the real assemblies, whose identities
+         match the stubs. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <AssemblyName>BrighterInteriors</AssemblyName>
-        <RootNamespace>BrighterInteriors</RootNamespace>
-        <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <Version>1.0.0</Version>
 
-        <!-- Without this the framework name is appended and the dll lands in a net10.0
-             subfolder under BepInEx\plugins. -->
-        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-
-        <!-- The project sits one level below the repository root, and Build mirrors the game
-             root so one copy deploys it. -->
-        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\BepInEx\plugins\$(AssemblyName)\</OutputPath>
-        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(AssemblyName)\$(Configuration)\</IntermediateOutputPath>
+        <!-- Build mirrors the game root, so one copy deploys the pack. -->
+        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\BepInEx\plugins\$(MSBuildProjectName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
     </PropertyGroup>
 
     <ItemGroup>

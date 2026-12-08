@@ -5,14 +5,11 @@
        Il2CppSystem.Type, so a back-reference would create a cycle. Il2CppSystem.Object is
        therefore declared without Il2CppObjectBase as its base. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Il2Cppmscorlib</AssemblyName>
     <RootNamespace>Il2CppSystem</RootNamespace>
     <AssemblyVersion>4.0.0.0</AssemblyVersion>
     <FileVersion>4.0.0.0</FileVersion>
     <Version>4.0.0</Version>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
   </PropertyGroup>
 
 </Project>

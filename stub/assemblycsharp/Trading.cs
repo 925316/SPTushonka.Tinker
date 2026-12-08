@@ -139,8 +139,6 @@ namespace EFT
     {
         public class TraderSettings
         {
-            public string Id { get; set; }
-
             public bool AvailableInRaid { get; set; }
 
             public EFT.InventoryLogic.ECurrencyType Currency { get; set; }
@@ -155,8 +153,6 @@ namespace EFT.Trading
         public EFT.InventoryLogic.Item Item { get; set; }
 
         public int Count { get; set; }
-
-        public int SchemeId { get; set; }
     }
 
     public interface ITradingSession
@@ -207,11 +203,7 @@ namespace EFT.UI.Ragfair
 {
     public class ItemMarketPrices : Il2CppObjectBase
     {
-        public float min { get; set; }
-
         public float avg { get; set; }
-
-        public float max { get; set; }
     }
 
     public class RagFair : Il2CppObjectBase
@@ -219,10 +211,6 @@ namespace EFT.UI.Ragfair
         public bool Available { get; }
 
         public bool Disabled { get; }
-
-        public int MyOffersCount { get; }
-
-        public int MaxOffersCount { get; }
 
         public bool CanBeSelectedAtRagfair(
             EFT.InventoryLogic.Item item,

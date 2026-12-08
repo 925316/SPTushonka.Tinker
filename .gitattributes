@@ -1,0 +1,3 @@
+# core.autocrlf is on for this checkout, so without this a fresh clone would get CRLF files back
+# out of an index that stores LF. Pin the working tree to LF everywhere, batch files included.
+* text=auto eol=lf

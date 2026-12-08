@@ -13,7 +13,6 @@ internal static class InteriorShadow
 {
     private static ManualLogSource _log = null!;
 
-    /// <summary>1 keeps the game's own interior shadow, 0 removes it entirely.</summary>
     internal static ConfigEntry<float>? Opacity { get; private set; }
 
     internal static void Enable(ConfigFile config, ManualLogSource log)

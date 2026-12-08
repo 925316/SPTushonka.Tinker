@@ -37,6 +37,8 @@ internal static class RaidPayoutPatch
             return;
         }
 
+        // The client merges its victim list over the stored one, so the kills are a diff against
+        // this snapshot.
         PreRaidVictims[sessionId.ToString()] = Keys(fullServerProfile).ToHashSet(StringComparer.Ordinal);
     }
 

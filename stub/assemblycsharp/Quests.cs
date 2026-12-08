@@ -55,11 +55,6 @@ namespace EFT.Quests
         {
             return false;
         }
-
-        public bool IsCompleted()
-        {
-            return false;
-        }
     }
 
     public class Conditional<T> where T : Conditional<T>

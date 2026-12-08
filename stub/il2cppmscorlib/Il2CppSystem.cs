@@ -63,11 +63,6 @@ namespace Il2CppSystem
         {
             get { return default; }
         }
-
-        public T GetValueOrDefault()
-        {
-            return default;
-        }
     }
 }
 
@@ -83,18 +78,10 @@ namespace Il2CppSystem.Threading.Tasks
 {
     public class Task : Object
     {
-        public bool IsCompleted
-        {
-            get { return false; }
-        }
     }
 
     public class Task<TResult> : Task
     {
-        public TResult Result
-        {
-            get { return default; }
-        }
     }
 }
 
@@ -105,11 +92,6 @@ namespace Il2CppSystem.Collections.Generic
         public TValue this[TKey key]
         {
             get { return default; }
-        }
-
-        public int Count
-        {
-            get { return 0; }
         }
 
         public bool TryGetValue(TKey key, out TValue value)

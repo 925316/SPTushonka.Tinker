@@ -1,12 +1,15 @@
 using System;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using EFT;
 using EFT.Quests;
 using EFT.UI;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 namespace QuestPass.Client;
 
@@ -167,7 +170,7 @@ internal static class QuestObjectiveViewPatch
         for (int i = 0; i < all.Length; i++)
         {
             var candidate = all[i];
-            if (candidate == null || candidate.gameObject.name == QuestPass.Client.QuestSkip.ButtonName)
+            if (candidate == null || candidate.gameObject.name == QuestSkip.ButtonName)
             {
                 continue;
             }
@@ -193,13 +196,13 @@ internal static class QuestObjectiveViewPatch
     private static SkipHandle CreateFallbackButton(Transform parent)
     {
         var gameObject = new GameObject(
-            QuestPass.Client.QuestSkip.ButtonName,
+            QuestSkip.ButtonName,
             new Il2CppSystem.Type[]
             {
                 Il2CppType.Of<RectTransform>(),
-                Il2CppType.Of<UnityEngine.UI.Image>(),
-                Il2CppType.Of<UnityEngine.UI.Button>(),
-                Il2CppType.Of<UnityEngine.UI.LayoutElement>(),
+                Il2CppType.Of<Image>(),
+                Il2CppType.Of<Button>(),
+                Il2CppType.Of<LayoutElement>(),
             }
         );
         gameObject.transform.SetParent(parent, false);
@@ -210,13 +213,13 @@ internal static class QuestObjectiveViewPatch
             rect.sizeDelta = new Vector2(100f, 30f);
         }
 
-        var image = gameObject.GetComponent<UnityEngine.UI.Image>();
+        var image = gameObject.GetComponent<Image>();
         if (image != null)
         {
             image.color = new Color(0.16f, 0.16f, 0.16f, 0.95f);
         }
 
-        var button = gameObject.GetComponent<UnityEngine.UI.Button>();
+        var button = gameObject.GetComponent<Button>();
         if (button == null)
         {
             throw new InvalidOperationException("the Button component was not created");
@@ -227,7 +230,7 @@ internal static class QuestObjectiveViewPatch
             button.targetGraphic = image;
         }
 
-        var layout = gameObject.GetComponent<UnityEngine.UI.LayoutElement>();
+        var layout = gameObject.GetComponent<LayoutElement>();
         if (layout != null)
         {
             layout.minWidth = 100f;
@@ -241,17 +244,17 @@ internal static class QuestObjectiveViewPatch
             new Il2CppSystem.Type[]
             {
                 Il2CppType.Of<RectTransform>(),
-                Il2CppType.Of<TMPro.TextMeshProUGUI>(),
+                Il2CppType.Of<TextMeshProUGUI>(),
             }
         );
         labelObject.transform.SetParent(gameObject.transform, false);
 
-        var label = labelObject.GetComponent<TMPro.TextMeshProUGUI>();
+        var label = labelObject.GetComponent<TextMeshProUGUI>();
         if (label != null)
         {
             label.text = "SKIP";
             label.fontSize = 22f;
-            label.alignment = TMPro.TextAlignmentOptions.Center;
+            label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
 
             var labelRect = labelObject.GetComponent<RectTransform>();
@@ -284,7 +287,7 @@ internal static class QuestObjectiveViewPatch
     private static void OnClick(
         SkipHandle handle,
         QuestController controller,
-        EFT.Profile? profile,
+        Profile? profile,
         Quest quest,
         Condition condition
     )
@@ -306,14 +309,14 @@ internal static class QuestObjectiveViewPatch
         }
         catch (Exception ex)
         {
-            QuestPass.Client.QuestSkip.LogError($"QuestSkip: cannot open the confirmation: {ex}");
+            QuestSkip.LogError($"QuestSkip: cannot open the confirmation: {ex}");
         }
     }
 
     private static void Complete(
         SkipHandle handle,
         QuestController controller,
-        EFT.Profile? profile,
+        Profile? profile,
         Quest quest,
         Condition condition
     )
@@ -326,7 +329,7 @@ internal static class QuestObjectiveViewPatch
         }
         catch (Exception ex)
         {
-            QuestPass.Client.QuestSkip.LogError($"QuestSkip: CompleteConditionById failed for {conditionId}: {ex}");
+            QuestSkip.LogError($"QuestSkip: CompleteConditionById failed for {conditionId}: {ex}");
         }
 
         try
@@ -335,14 +338,14 @@ internal static class QuestObjectiveViewPatch
         }
         catch (Exception ex)
         {
-            QuestPass.Client.QuestSkip.LogError($"QuestSkip: CompleteConditionGeneric failed for {conditionId}: {ex}");
+            QuestSkip.LogError($"QuestSkip: CompleteConditionGeneric failed for {conditionId}: {ex}");
         }
 
-        double target = QuestPass.Client.QuestSkip.CompletionValue(condition);
+        double target = QuestSkip.CompletionValue(condition);
 
         if (profile == null)
         {
-            QuestPass.Client.QuestSkip.LogWarning($"QuestSkip: no profile, cannot drive the conditions manager for {conditionId}");
+            QuestSkip.LogWarning($"QuestSkip: no profile, cannot drive the conditions manager for {conditionId}");
         }
         else
         {
@@ -357,13 +360,13 @@ internal static class QuestObjectiveViewPatch
                     var variables = profile.ProfileVariables;
                     if (variables != null)
                     {
-                        variables.SetVariableValue((EFT.MongoID)oneTarget.target, (int)target);
+                        variables.SetVariableValue((MongoID)oneTarget.target, (int)target);
                     }
                 }
             }
             catch (Exception ex)
             {
-                QuestPass.Client.QuestSkip.LogError($"QuestSkip: profile variable failed for {conditionId}: {ex}");
+                QuestSkip.LogError($"QuestSkip: profile variable failed for {conditionId}: {ex}");
             }
         }
 
@@ -377,13 +380,13 @@ internal static class QuestObjectiveViewPatch
         {
             handle.GameObject.SetActive(false);
             var status = RefreshQuestStatus(quest);
-            QuestPass.Client.QuestSkip.Log(
+            QuestSkip.Log(
                 $"QuestSkip: completed condition {conditionId} of quest {quest.Id} (status={status})"
             );
             return;
         }
 
-        QuestPass.Client.QuestSkip.LogWarning(
+        QuestSkip.LogWarning(
             $"QuestSkip: condition {conditionId} of quest {quest.Id} did not complete "
                 + $"(checker={DescribeChecker(quest, condition)})"
         );
@@ -391,7 +394,7 @@ internal static class QuestObjectiveViewPatch
 
     private static void ApplyChecker(
         QuestController controller,
-        EFT.Profile profile,
+        Profile profile,
         Quest quest,
         Condition condition,
         double target,
@@ -424,7 +427,7 @@ internal static class QuestObjectiveViewPatch
         }
         catch (Exception ex)
         {
-            QuestPass.Client.QuestSkip.LogError($"QuestSkip: conditions manager failed: {ex}");
+            QuestSkip.LogError($"QuestSkip: conditions manager failed: {ex}");
         }
     }
 
@@ -458,7 +461,7 @@ internal static class QuestObjectiveViewPatch
         }
         catch (Exception ex)
         {
-            QuestPass.Client.QuestSkip.LogError($"QuestSkip: status refresh failed: {ex}");
+            QuestSkip.LogError($"QuestSkip: status refresh failed: {ex}");
             return "error";
         }
     }

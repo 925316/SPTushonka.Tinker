@@ -66,23 +66,9 @@ namespace UnityEngine
             return !ReferenceEquals(x, y);
         }
 
-        public static T Instantiate<T>(T original) where T : Object
-        {
-            return original;
-        }
-
         public static T Instantiate<T>(T original, Transform parent) where T : Object
         {
             return original;
-        }
-
-        public static T Instantiate<T>(T original, Transform parent, bool worldPositionStays) where T : Object
-        {
-            return original;
-        }
-
-        public static void Destroy(Object obj)
-        {
         }
 
         public override bool Equals(object other)
@@ -143,17 +129,7 @@ namespace UnityEngine
 
     public class GameObject : Object
     {
-        public bool activeSelf { get; }
-
         public bool activeInHierarchy { get; }
-
-        public GameObject()
-        {
-        }
-
-        public GameObject(string name)
-        {
-        }
 
         /// <summary>A GameObject always has a Transform, so UI components must go through this ctor.</summary>
         public GameObject(string name, Il2CppSystem.Type[] components)
@@ -181,10 +157,6 @@ namespace UnityEngine
         public Transform Find(string n)
         {
             return null!;
-        }
-
-        public void SetParent(Transform p)
-        {
         }
 
         public void SetParent(Transform parent, bool worldPositionStays)
@@ -226,10 +198,6 @@ namespace UnityEngine.Events
     public class UnityEvent : UnityEventBase
     {
         public void AddListener(UnityAction call)
-        {
-        }
-
-        public void RemoveListener(UnityAction call)
         {
         }
     }
