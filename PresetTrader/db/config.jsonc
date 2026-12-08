@@ -1,0 +1,31 @@
+{
+  // PresetTrader configuration.
+  // Read once at startup - restart SPT.Server after editing.
+  //
+  // The trader rotates through three rounds:
+  //   1. builds   - the player's own weapon builds, gear, armor and (optionally)
+  //                 the bundled top-tier weapons from db/topTierPresets.json.
+  //   2. keys     - db/keyPresets.json.
+  //   3. gunsmith - the gunsmith/quest weapon presets from db/weaponPresets.json.
+  //
+  // Enable or disable the bundled top-tier weapons on the builds round.
+  //   false (default): db/topTierPresets.json is never loaded or sold. The player's
+  //         own builds, gear and armor are unaffected.
+  //   true: the builds round also sells the presets from db/topTierPresets.json.
+  "BuiltInWeaponPresets": {
+    "Enabled": false
+  },
+
+  // Enable or disable the key-pack round (db/keyPresets.json).
+  //   false (default): the rotation skips the round entirely.
+  "KeyPacks": {
+    "Enabled": false
+  },
+
+  // Enable or disable the gunsmith round (db/weaponPresets.json).
+  //   true (default): the rotation sells the matching gunsmith/quest presets.
+  //   false: the rotation skips the round entirely.
+  "GunsmithPresets": {
+    "Enabled": true
+  }
+}

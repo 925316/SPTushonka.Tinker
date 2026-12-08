@@ -103,7 +103,10 @@ public partial class Refresher
 
         _rotationState = RotationBuilds;
 
-        ValidateQuestPresetMapping();
+        if (_gunsmithPresetsEnabled)
+        {
+            ValidateQuestPresetMapping();
+        }
 
         lock (_assortGate)
         {
@@ -113,10 +116,17 @@ public partial class Refresher
             var buildCount = RefreshCore(traderId);
             var gearCount = PopulatePresets(traderData, "db/gearPresets.json");
             var armorCount = PopulatePresets(traderData, "db/armorPresets.json");
-            var topTierCount = PopulateWeaponPresets(traderData, "db/topTierPresets.json");
+            var topTierCount = _builtInWeaponPresetsEnabled
+                ? PopulateWeaponPresets(traderData, "db/topTierPresets.json")
+                : 0;
+
+            var rotationNote =
+                $"Rotation: builds (player builds, gear, armor; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
+                + $"key packs {(_keyPacksEnabled ? "enabled" : "disabled")}; "
+                + $"gunsmith round {(_gunsmithPresetsEnabled ? "enabled" : "disabled")} (db/config.jsonc).";
 
             logger.Success(
-                $"[PresetTrader]: Loaded {buildCount} weapon build(s), {gearCount} gear preset(s), {armorCount} armor preset(s) and {topTierCount} top-tier weapon preset(s) to trader {traderId}. Opening the trader or refreshing rotates through key packs and gunsmith/quest weapon presets.");
+                $"[PresetTrader]: Loaded {buildCount} weapon build(s), {gearCount} gear preset(s), {armorCount} armor preset(s) and {topTierCount} top-tier weapon preset(s) to trader {traderId}. {rotationNote}");
         }
 
         StartWatchingPresets();
@@ -134,13 +144,39 @@ public partial class Refresher
         {
             var questSet = GetActiveQuestPresetSet(sessionId);
 
-            _rotationState = (_rotationState + 1) % (questSet is null ? 2 : RotationStateCount);
+            _rotationState = NextRotationState(_rotationState, questSet);
 
             ClearAssort(traderData);
             ResetAssortTracking();
 
             PopulateRound(traderId, traderData, questSet);
         }
+    }
+
+    // Walks forward to the next enabled round so disabled rounds are skipped instead of sold empty.
+    private int NextRotationState(int current, HashSet<string>? questSet)
+    {
+        for (var i = 0; i < RotationStateCount; i++)
+        {
+            current = (current + 1) % RotationStateCount;
+            if (IsRoundEnabled(current, questSet))
+            {
+                return current;
+            }
+        }
+
+        return RotationBuilds;
+    }
+
+    private bool IsRoundEnabled(int round, HashSet<string>? questSet)
+    {
+        return round switch
+        {
+            RotationBuilds => true,
+            RotationKeyPacks => _keyPacksEnabled,
+            RotationGunsmith => _gunsmithPresetsEnabled && questSet is not null,
+            _ => false,
+        };
     }
 
     // A reload can land on the gunsmith round after the last quest was finished,
@@ -158,7 +194,11 @@ public partial class Refresher
                 RefreshCore(traderId);
                 PopulatePresets(traderData, "db/gearPresets.json");
                 PopulatePresets(traderData, "db/armorPresets.json");
-                PopulateWeaponPresets(traderData, "db/topTierPresets.json");
+                if (_builtInWeaponPresetsEnabled)
+                {
+                    PopulateWeaponPresets(traderData, "db/topTierPresets.json");
+                }
+
                 break;
             case RotationKeyPacks:
                 PopulateKeyPacks(traderData, "db/keyPresets.json");

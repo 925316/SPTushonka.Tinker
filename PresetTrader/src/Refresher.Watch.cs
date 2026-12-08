@@ -161,6 +161,24 @@ public partial class Refresher
             return;
         }
 
+        if (!_gunsmithPresetsEnabled
+            && string.Equals(fileName, "weaponPresets.json", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (!_builtInWeaponPresetsEnabled
+            && string.Equals(fileName, "topTierPresets.json", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (!_keyPacksEnabled
+            && string.Equals(fileName, "keyPresets.json", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         lock (_presetChangeGate)
         {
             _lastChangedPresetFile = fileName;
@@ -232,7 +250,7 @@ public partial class Refresher
     /// Jumps to the round the edited file feeds, so an edit is never hidden behind
     /// an unrelated round. The gunsmith round needs active quests.
     /// </summary>
-    private static int ResolveRoundForEdit(string? changedFile, HashSet<string>? questSet)
+    private int ResolveRoundForEdit(string? changedFile, HashSet<string>? questSet)
     {
         if (string.IsNullOrEmpty(changedFile))
         {
@@ -246,7 +264,7 @@ public partial class Refresher
                 continue;
             }
 
-            return round == RotationGunsmith && questSet is null ? RotationBuilds : round;
+            return IsRoundEnabled(round, questSet) ? round : RotationBuilds;
         }
 
         return -1;

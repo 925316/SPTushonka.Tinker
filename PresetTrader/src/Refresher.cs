@@ -62,9 +62,27 @@ public partial class Refresher(
     // Key pack contents attached to the live assort for one BuyItem call.
     private readonly Dictionary<MongoId, List<MongoId>> _attachedKeyIds = new();
 
+    // Bound from db/config.jsonc (BuiltInWeaponPresets.Enabled); when false, topTierPresets.json is not sold on the builds round.
+    private bool _builtInWeaponPresetsEnabled = false;
+
+    // Bound from db/config.jsonc; a disabled round is skipped by the rotation entirely.
+    private bool _gunsmithPresetsEnabled = true;
+    private bool _keyPacksEnabled = false;
+
     public void SetTraderId(MongoId traderId)
     {
         _traderId = traderId;
+    }
+
+    public void ConfigureBuiltInWeaponPresets(bool enabled)
+    {
+        _builtInWeaponPresetsEnabled = enabled;
+    }
+
+    public void ConfigureRounds(bool gunsmithEnabled, bool keyPacksEnabled)
+    {
+        _gunsmithPresetsEnabled = gunsmithEnabled;
+        _keyPacksEnabled = keyPacksEnabled;
     }
 
     public string GetTraderIdString()

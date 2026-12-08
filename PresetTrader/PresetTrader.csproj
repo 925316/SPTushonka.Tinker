@@ -25,6 +25,9 @@
         <None Update="db\base.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <None Update="db\config.jsonc">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
         <None Update="db\gearPresets.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>

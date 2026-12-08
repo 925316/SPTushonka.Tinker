@@ -45,7 +45,10 @@ public class Main(
             return Task.CompletedTask;
         }
 
+        var modConfig = LoadConfig(pathToMod);
         refresher.SetTraderId(traderBase.Id);
+        refresher.ConfigureBuiltInWeaponPresets(modConfig.BuiltInWeaponPresets.Enabled);
+        refresher.ConfigureRounds(modConfig.GunsmithPresets.Enabled, modConfig.KeyPacks.Enabled);
         refresher.InitialLoad();
 
         fleaStock.Publish(traderBase.Id);
@@ -57,5 +60,30 @@ public class Main(
         }
 
         return Task.CompletedTask;
+    }
+
+    // Optional user config; a missing or unparsable file falls back to weapon presets disabled.
+    private ModConfig LoadConfig(string pathToMod)
+    {
+        try
+        {
+            var config = modHelper.GetJsonDataFromFile<ModConfig>(pathToMod, "db/config.jsonc");
+            if (config is not null)
+            {
+                return config;
+            }
+
+            logger.Debug("[PresetTrader]: db/config.jsonc is empty, using defaults");
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            logger.Debug("[PresetTrader]: db/config.jsonc not found, using defaults");
+        }
+        catch (Exception ex)
+        {
+            logger.Warning($"[PresetTrader]: db/config.jsonc could not be loaded, using defaults ({ex.Message})");
+        }
+
+        return new ModConfig();
     }
 }
