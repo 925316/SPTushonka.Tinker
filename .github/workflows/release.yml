@@ -31,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       packs: ${{ steps.diff.outputs.packs }}
+      all: ${{ steps.diff.outputs.all }}
       any: ${{ steps.diff.outputs.any }}
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +63,11 @@ jobs:
             @{ Name = 'GameplayTweaks';    Path = 'GameplayTweaks' }
             @{ Name = 'TarWallet';         Path = 'TarWallet' }
           )
+
+          # The full pack table in canonical order, independent of what changed. The release job
+          # rebuilds the notes from this list plus the release's real assets, so packs that were
+          # not rebuilt always keep their existing row and last commit on the page.
+          'all=' + (ConvertTo-Json -InputObject @($packs) -Compress -Depth 5) >> $env:GITHUB_OUTPUT
 
           # Anything shared by every project invalidates all of them.
           $shared = @(
@@ -246,6 +252,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKS: ${{ needs.detect.outputs.packs }}
+          ALLPACKS: ${{ needs.detect.outputs.all }}
           SHA: ${{ github.sha }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -254,70 +261,23 @@ jobs:
 
           tag=latest
           mapfile -t names < <(jq -r '.[].Name' <<<"$PACKS")
-          echo "Packs in this run: ${names[*]}"
+          echo "Packs rebuilt in this run: ${names[*]}"
 
-          # The pack name in the table is a direct link to its zip, so a reader lands on a download
-          # without scrolling to the collapsed assets section. The URL is the canonical
-          # release-asset URL; it resolves as soon as the zip is uploaded below, so the table can be
-          # built before the upload. The hash comes from the very artifact about to be uploaded
-          # (already downloaded into dist), so no extra API round-trip is needed.
-          notes=$(mktemp)
-          {
-            echo "Automated build of \`${SHA:0:7}\`. Every zip holds the tree from the game root, so"
-            echo "extract it over the install."
-            echo
-            echo "## Rebuilt in this run"
-            echo
-            echo "Click a pack name to download its zip."
-            echo
-            echo "| Pack | Version | SHA256 |"
-            echo "| --- | --- | --- |"
-          } > "$notes"
-
-          for name in "${names[@]}"; do
-            version=$(jq -r --arg n "$name" '.[] | select(.Name == $n) | .Version' <<<"$PACKS")
-            asset="$name-$version.zip"
-            url="https://github.com/$REPO/releases/download/$tag/$asset"
-            hash=$(sha256sum "dist/$asset" | cut -d' ' -f1)
-            printf '| [%s](%s) | `%s` | `sha256:%s` |\n' "$name" "$url" "$version" "$hash" >> "$notes"
-          done
-
-          echo >> "$notes"
-          echo "## Changes" >> "$notes"
-
-          for name in "${names[@]}"; do
-            path=$(jq -r --arg n "$name" '.[] | select(.Name == $n) | .Path' <<<"$PACKS")
-            {
-              echo
-              echo "### $name"
-              echo
-            } >> "$notes"
-            # An empty pathspec makes git log fail; guard it so a failure is not read as "no commit".
-            log=""
-            if [ -n "$path" ]; then
-              log=$(git log -1 --format='- %h %s' -- "$path" || true)
-            fi
-            if [ -n "$log" ]; then
-              echo "$log" >> "$notes"
-            else
-              echo "No commit touches this pack yet." >> "$notes"
-            fi
-          done
-
-          echo >> "$notes"
-          echo "Built by [run]($RUN_URL) from \`${SHA:0:7}\`." >> "$notes"
-
+          # Make sure the rolling release exists before touching any asset. Notes are filled in
+          # later, from the assets that actually end up on the release, so the page is always a
+          # complete picture rather than only the packs that happened to change this run.
           if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release $tag exists, updating it."
           else
             echo "Creating release $tag."
             gh release create "$tag" --repo "$REPO" --target "$SHA" \
-              --title "Latest build" --notes-file "$notes"
+              --title "Latest build" --notes "Initializing latest build..."
           fi
 
-          # Drop this pack's previous zip so a version bump does not leave two of them behind.
-          # The match runs in bash rather than through gh --jq, so a filter that silently passed
-          # every asset through would not wipe the whole release before re-uploading.
+          # Drop only the rebuilt pack's previous zip, so a version bump does not leave two of them
+          # behind. Every other pack keeps the asset it already had, which is the whole point of the
+          # delta build. The match runs in bash rather than through gh --jq, so a filter that
+          # silently passed every asset through could not wipe the release before re-uploading.
           existing=$(mktemp)
           gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[].name' > "$existing"
           for name in "${names[@]}"; do
@@ -335,6 +295,81 @@ jobs:
           for zip in dist/*.zip; do
             gh release upload "$tag" "$zip" --repo "$REPO" --clobber
           done
+
+          # Rebuild the notes from the release's real asset list, walking the FULL pack table. Packs
+          # that were not rebuilt keep their existing download row and last commit, so nothing ever
+          # disappears from the page; only the rebuilt pack's row changes. The table links straight
+          # to each zip, and the hash is the one GitHub now reports for the uploaded asset.
+          declare -A pathof=()
+          while IFS=$'\t' read -r n p; do
+            [ -n "$n" ] && pathof["$n"]="$p"
+          done < <(jq -r '.[] | "\(.Name)\t\(.Path)"' <<<"$ALLPACKS")
+          mapfile -t allnames < <(jq -r '.[].Name' <<<"$ALLPACKS")
+
+          declare -A assetver=() assetdig=()
+          while IFS=$'\t' read -r an ad; do
+            for n in "${allnames[@]}"; do
+              case "$an" in
+                "$n"-*.zip)
+                  v=${an#"$n"-}; v=${v%.zip}
+                  assetver["$n"]="$v"; assetdig["$n"]="$ad" ;;
+              esac
+            done
+          done < <(gh api "repos/$REPO/releases/tags/$tag" --jq '.assets[] | "\(.name)\t\(.digest)"')
+
+          notes=$(mktemp)
+          {
+            echo "Rolling build of every pack, kept current from \`${SHA:0:7}\`. Every zip holds the"
+            echo "tree from the game root, so extract it over the install."
+            echo
+            echo "## Downloads"
+            echo
+            echo "Click a pack name to download its zip."
+            echo
+            echo "| Pack | Version | SHA256 |"
+            echo "| --- | --- | --- |"
+          } > "$notes"
+
+          for n in "${allnames[@]}"; do
+            [ -n "${assetver[$n]:-}" ] || continue
+            url="https://github.com/$REPO/releases/download/$tag/$n-${assetver[$n]}.zip"
+            # Prefer the digest GitHub reports for the uploaded asset; fall back to hashing the
+            # just-built zip in dist if the API has not populated it yet.
+            dig="${assetdig[$n]:-}"
+            if [ -z "$dig" ] && [ -f "dist/$n-${assetver[$n]}.zip" ]; then
+              dig="sha256:$(sha256sum "dist/$n-${assetver[$n]}.zip" | cut -d' ' -f1)"
+            fi
+            printf '| [%s](%s) | `%s` | `%s` |\n' \
+              "$n" "$url" "${assetver[$n]}" "$dig" >> "$notes"
+          done
+
+          echo >> "$notes"
+          echo "## Changes" >> "$notes"
+          echo >> "$notes"
+          echo "Each pack lists the last commit that touched it." >> "$notes"
+
+          for n in "${allnames[@]}"; do
+            [ -n "${assetver[$n]:-}" ] || continue
+            path="${pathof[$n]:-}"
+            {
+              echo
+              echo "### $n"
+              echo
+            } >> "$notes"
+            # An empty pathspec makes git log fail; guard it so a failure is not read as "no commit".
+            log=""
+            if [ -n "$path" ]; then
+              log=$(git log -1 --format='- %h %s' -- "$path" || true)
+            fi
+            if [ -n "$log" ]; then
+              echo "$log" >> "$notes"
+            else
+              echo "No commit touches this pack yet." >> "$notes"
+            fi
+          done
+
+          echo >> "$notes"
+          echo "Built by [run]($RUN_URL) from \`${SHA:0:7}\`." >> "$notes"
 
           gh release edit "$tag" --repo "$REPO" --title "Latest build" --notes-file "$notes"
 
