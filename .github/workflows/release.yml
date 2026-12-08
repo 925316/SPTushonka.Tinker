@@ -57,6 +57,7 @@ jobs:
             @{ Name = 'QuestPass.Server';  Path = 'QuestPass/server';  Project = 'QuestPass/server/QuestPass.Server.csproj';   Root = 'SPT_Runtime/user/mods' }
             @{ Name = 'QuickSell.Client';  Path = 'QuickSell/client';  Project = 'QuickSell/client/QuickSell.Client.csproj';   Root = 'BepInEx/plugins' }
             @{ Name = 'SeasonFlow';        Path = 'SeasonFlow';        Project = 'SeasonFlow/SeasonFlow.csproj';               Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'GameplayTweaks';    Path = 'GameplayTweaks';    Project = 'GameplayTweaks/GameplayTweaks.csproj';       Root = 'SPT_Runtime/user/mods' }
             @{ Name = 'TarWallet';         Path = 'TarWallet';         Project = 'TarWallet/TarWallet.csproj';                 Root = 'SPT_Runtime/user/mods' }
           )
 

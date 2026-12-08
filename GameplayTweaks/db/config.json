@@ -1,0 +1,38 @@
+{
+  "GrowthTweaks": {
+    "Enabled": false,
+    "Multiplier": 2.5
+  },
+  "RaidTweaks": {
+    "Enabled": true,
+    "RaidTimeMinutes": 120
+  },
+  "AmmoTweaks": {
+    "Enabled": true,
+    "BaseLoadTime": 0.05,
+    "BaseUnLoadTime": 0.05,
+    "AmmoStackMultiplier": 6
+  },
+  "SecuredContainerTweaks": {
+    "Enabled": false,
+    "WeightKg": -100
+  },
+  "MoneyTweaks": {
+    "Enabled": false,
+    "MaxInLobby": 1000000,
+    "StackMultiplier": 1
+  },
+  "HideoutTweaks": {
+    "Enabled": false,
+    "OperationTimeSeconds": 3
+  },
+  "PropitalTweaks": {
+    "Enabled": false,
+    "Uses": 9,
+    "EffectSeconds": 300
+  },
+  "ExplosiveBulletTweaks": {
+    "Enabled": false,
+    "BulletId": "5fc382b6d6fa9c00c571bbc3"
+  }
+}
