@@ -51,6 +51,7 @@ jobs:
             @{ Name = 'BrighterInteriors'; Path = 'BrighterInteriors'; Project = 'BrighterInteriors/BrighterInteriors.csproj'; Root = 'BepInEx/plugins' }
             @{ Name = 'LootFlow';          Path = 'LootFlow';          Project = 'LootFlow/LootFlow.csproj';                   Root = 'SPT_Runtime/user/mods' }
             @{ Name = 'MapAccess';         Path = 'MapAccess';         Project = 'MapAccess/MapAccess.csproj';                 Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'PresetTrader';      Path = 'PresetTrader';      Project = 'PresetTrader/PresetTrader.csproj';           Root = 'SPT_Runtime/user/mods' }
             @{ Name = 'PriceSync';         Path = 'PriceSync';         Project = 'PriceSync/PriceSync.csproj';                 Root = 'SPT_Runtime/user/mods' }
             @{ Name = 'QuestPass.Client';  Path = 'QuestPass/client';  Project = 'QuestPass/client/QuestPass.Client.csproj';   Root = 'BepInEx/plugins' }
             @{ Name = 'QuestPass.Server';  Path = 'QuestPass/server';  Project = 'QuestPass/server/QuestPass.Server.csproj';   Root = 'SPT_Runtime/user/mods' }

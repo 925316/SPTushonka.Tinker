@@ -1,0 +1,524 @@
+[
+  {
+    "RootTpl": "66b5f6985891c84aab75ca76",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c17a7ed2e2216152142459c",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657f9897f4c82973640b235e"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657f98fbada5fadd1f07a585"
+      },
+      {
+        "Slot": "mod_equipment_000",
+        "Tpl": "5a16b7e1fcdbcb00165aa6c9"
+      }
+    ]
+  },
+  {
+    "RootTpl": "68bf405779c8186398099017",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "69413241b1ce1e5fbb09ed0a",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5aa2ba71e5b5b000137b758f",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "6033fa48ffd42c541047f728",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5ac8d6885acfc400180ae7b0",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657f8ec5f4c82973640b234c"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657f8f10f4c82973640b2350"
+      },
+      {
+        "Slot": "mod_equipment_000",
+        "Tpl": "5a16b7e1fcdbcb00165aa6c9"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5b4329f05acfc47a86086aa1",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "65711b07a330b8c9060f7b01"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "65711b489eb8c145180dbb9d"
+      },
+      {
+        "Slot": "helmet_eyes",
+        "Tpl": "65711b9b65daf6aa960c9b1b"
+      },
+      {
+        "Slot": "helmet_jaw",
+        "Tpl": "65711bc79eb8c145180dbba1"
+      },
+      {
+        "Slot": "Helmet_ears",
+        "Tpl": "65711b706d197c216005b31c"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5ea17ca01412a1425304d1c0",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657f9a55c6679fefb3051e19"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657f9a94ada5fadd1f07a589"
+      },
+      {
+        "Slot": "mod_nvg",
+        "Tpl": "5ea18c84ecf1982c7712d9a2"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5e01ef6886f77445f643baa4",
+    "Attachments": [
+      {
+        "Slot": "helmet_top",
+        "Tpl": "6551fec55d0cf82e51014288"
+      },
+      {
+        "Slot": "helmet_back",
+        "Tpl": "655200ba0ef76cf7be09d528"
+      },
+      {
+        "Slot": "mod_equipment_001",
+        "Tpl": "5e00cdd986f7747473332240"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5aa7e276e5b5b000171d0647",
+    "Attachments": [
+      {
+        "Slot": "Helmet_ears",
+        "Tpl": "657bc107aab96fccee08be9f"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657bc0d8a1c61ee0c303632f"
+      },
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657bc06daab96fccee08be9b"
+      },
+      {
+        "Slot": "mod_equipment",
+        "Tpl": "5aa7e373e5b5b000137b76f0"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5f60c74e3b85f6263c145586",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657bc285aab96fccee08bea3"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657bc2c5a1c61ee0c3036333"
+      },
+      {
+        "Slot": "Helmet_ears",
+        "Tpl": "657bc2e7b30eca976305118d"
+      },
+      {
+        "Slot": "mod_equipment",
+        "Tpl": "5f60c85b58eff926626a60f7"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5c0e874186f7745dc7616606",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "6571133d22996eaf11088200"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "6571138e818110db4600aa71"
+      },
+      {
+        "Slot": "Helmet_ears",
+        "Tpl": "657112fa818110db4600aa6b"
+      },
+      {
+        "Slot": "mod_equipment",
+        "Tpl": "5c0e842486f77443a74d2976"
+      }
+    ]
+  },
+  {
+    "RootTpl": "657089638db3adca1009f4ca",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "67a5c61c7f52620c5b05b4d8",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5b432c305acfc40019478128",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "60363c0c92ec1c31037959f5",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "689b880fff8b4adc420f5b56",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "628e4e576d783146b124c64d",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5b40e2bc5acfc40016388216",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657112234269e9a568089eac"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657112a4818110db4600aa66"
+      },
+      {
+        "Slot": "Helmet_ears",
+        "Tpl": "657112ce22996eaf110881fb"
+      }
+    ]
+  },
+  {
+    "RootTpl": "66b5f666cad6f002ab7214c2",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "66b61cfae98be930d701c029"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "66b61ce0c5d72b027748867e"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5d6d3716a4b9361bc8618872",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657fa009d4caf976440afe3a"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657fa04ac6679fefb3051e24"
+      },
+      {
+        "Slot": "Helmet_ears",
+        "Tpl": "657fa07387e11c61f70bface"
+      },
+      {
+        "Slot": "mod_equipment_000",
+        "Tpl": "5d6d3829a4b9361bc8618943"
+      },
+      {
+        "Slot": "mod_equipment_001",
+        "Tpl": "5d6d3be5a4b9361bc73bc763"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5c0558060db834001b735271",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "66b5f68de98be930d701c00e",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5a16b9fffcdbcb0176308b34",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "66b5f6a28ca68c6461709ed8",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5b432b965acfc47a8774094e",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "68bee28f79c8186398098e6f",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "68c2d8a05a62f5af2d095fe7"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "68c2de2248616dad9e081d00"
+      },
+      {
+        "Slot": "Helmet_eyes",
+        "Tpl": "68c2e040f5b74996770e140c"
+      },
+      {
+        "Slot": "Helmet_jaw",
+        "Tpl": "68c2e074f9ad4682dd0d5c1d"
+      }
+    ]
+  },
+  {
+    "RootTpl": "6759655674aa5e0825040d62",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "676307c004856a0b3c0dfffd"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "676307b4d9ec0af3d9001fa8"
+      }
+    ]
+  },
+  {
+    "RootTpl": "6a83392e992762b7bf08ffb8",
+    "Attachments": [
+      {
+        "Slot": "Helmet_top",
+        "Tpl": "657f9eb7e9433140ad0baf86"
+      },
+      {
+        "Slot": "Helmet_back",
+        "Tpl": "657f9ef6c6679fefb3051e1f"
+      },
+      {
+        "Slot": "mod_equipment_001",
+        "Tpl": "6a8338846a6ba231700536db"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5d02797c86f774203f38e30a",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "544fb45d4bdc2dee738b4568",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "60098ad7c2240c0fe85c570a",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5e8488fa988a8701445df1e4",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "6937ecf8628ee476240c07cb",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0e530286f7747fa1419862",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0e534186f7747fa1419867",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0e531d86f7747fa23f4d42",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5ed5160a87bb8443d10680b5",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0e533786f7747fa23f4d47",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c10c8fd86f7743d7d706df3",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "637b620db7afa97bfc3d7009",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5ed51652f6c34d2cc26336a1",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5d1b33a686f7742523398398",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0fa877d174af02a012e1cf",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "590c5d4b86f774784e1b9c45",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "590c5f0d86f77413997acfab",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "65815f0e647e3d7246384e14",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5e4abc6786f77406812bd572",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5df8a4d786f77412672a1e3b",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0e774286f77468413cc5b2",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "67458730df3c1da90b0b052b",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "639346cc1c8f182ad90c8972",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "628e1ffc83ec92260c0f437f",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5d5d940f86f7742797262046",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "618bb76513f5097c8d5aa2d5",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "618cfae774bb2d036a049e7c",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "66a9f98f3bd5a41b162030f4",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "6a7b44d6609e0bad000de84d",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "6a7c84c2bcddc78fbd0f04b6",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5f5f41f56760b4138443b352",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5df8a42886f77412640e2e75",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5c0e6a1586f77404597b4965",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5e9db13186f7742f845ee9d3",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5ab8dab586f77441cd04f2a2",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5648a69d4bdc2ded0b8b457b",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "62a61c988ec41a51b34758d5",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "603409c80ca681766b6a0fb2",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5d5fca1ea4b93635fd598c07",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5710c24ad2720bc3458b45a3",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5448be9a4bdc2dfd2f8b456a",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "58d3db5386f77426186285a0",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "617fd91e5539a84ec44ce155",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "618a431df1eb8e24b8741deb",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5e32f56fcb6d5863cc5e5ee4",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5a0c27731526d80618476ac4",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "619256e5f8af2c1a4e1f5d92",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "617aa4dd8166f034d57de9c5",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "69f07893e761ac1c200ae15b",
+    "Attachments": []
+  }
+]

@@ -1,0 +1,954 @@
+[
+  {
+    "RootTpl": "5b44cd8b86f774503d30cba2",
+    "Attachments": [
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6575c2adefc786cd9101a5d9"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6575c2be52b7f8c76a05ee25"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6575c2cd52b7f8c76a05ee29"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6575c2d852b7f8c76a05ee2d"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "6575c2e4efc786cd9101a5dd"
+      },
+      {
+        "Slot": "Shoulder_l",
+        "Tpl": "6575c2f7efc786cd9101a5e1"
+      },
+      {
+        "Slot": "Shoulder_r",
+        "Tpl": "6575c30352b7f8c76a05ee31"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "6575c31b52b7f8c76a05ee35"
+      },
+      {
+        "Slot": "Groin_back",
+        "Tpl": "6575c326c6700bd6b40e8a80"
+      },
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afdb577bb3bfe8fe03fd1d"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afdb577bb3bfe8fe03fd1d"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5f5f41476bdad616ad46d631",
+    "Attachments": [
+      {
+        "Slot": "Groin_back",
+        "Tpl": "65731b6b6042b0f210020ef6"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "65731b716e709cddd001ec47"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "65731b666e709cddd001ec43"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "65731b60ff6dc44a7d068c4a"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "65731b576e709cddd001ec3f"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "65731b4fcea9255e2102360e"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "65731b46cea9255e2102360a"
+      },
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656f66b5c6baea13cd07e108"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "657b28d25f444d6dff0c6c77"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "654a4f8bc721968a4404ef18"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "654a4f8bc721968a4404ef18"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5ab8e79e86f7742d8b372e78",
+    "Attachments": [
+      {
+        "Slot": "Collar",
+        "Tpl": "657326bc5d3a3129fb05f36b"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "657326b08c1cc6dcd9098b5e"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "657326a28c1cc6dcd9098b5a"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "657326978c1cc6dcd9098b56"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "65732688d9d89ff7ac0d9c4c"
+      },
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656f63c027aed95beb08f62c"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      }
+    ]
+  },
+  {
+    "RootTpl": "60a3c68c37ea821725773ef5",
+    "Attachments": [
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "65733312ca0ca984940a2d53"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "657333232cc8dfad2c0a3d97"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "657333302cc8dfad2c0a3d9b"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6573333eca0ca984940a2d57"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "6573334aca0ca984940a2d5b"
+      },
+      {
+        "Slot": "Shoulder_l",
+        "Tpl": "65733375b7a8d286530e3dd7"
+      },
+      {
+        "Slot": "Shoulder_r",
+        "Tpl": "6573337f2cc8dfad2c0a3da7"
+      },
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5e4ac41886f77406a511c9a8",
+    "Attachments": [
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6575ef7f9c7cad336508e457"
+      },
+      {
+        "Slot": "soft_armor_left",
+        "Tpl": "6575ef78da698a4e980677eb"
+      },
+      {
+        "Slot": "soft_armor_back",
+        "Tpl": "6575ef6bf6a13a7b7100b093"
+      },
+      {
+        "Slot": "soft_armor_front",
+        "Tpl": "6575ef599c7cad336508e453"
+      },
+      {
+        "Slot": "front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5b44d0de86f774503d30cba8",
+    "Attachments": [
+      {
+        "Slot": "Groin_back",
+        "Tpl": "6575c390efc786cd9101a5e9"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "6575c385dc9932aed601c5f0"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "6575c373dc9932aed601c5ec"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6575c366c6700bd6b40e8a8c"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6575c35bc6700bd6b40e8a88"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6575c34bc6700bd6b40e8a84"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6575c342efc786cd9101a5e5"
+      },
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afdb577bb3bfe8fe03fd1d"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afdb577bb3bfe8fe03fd1d"
+      }
+    ]
+  },
+  {
+    "RootTpl": "656fa99800d62bcd2e024088",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "656faf0ca0dce000a2020f77",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "64afdb577bb3bfe8fe03fd1d",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "5e4abb5086f77406975c9342",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6575e71760703324250610c3"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6575e72660703324250610c7"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5c0e625a86f7742d77340f62",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656f63c027aed95beb08f62c"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "65764275d8537eb26a0355e9"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "657642b0e6d5dd75f40688a5"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6576434820cc24d17102b148"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "657643732bc38ef78e076477"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "657643a220cc24d17102b14c"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5ca2151486f774244a3b8d30",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6575dd3e9e27f4a85e081142"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6575dd519e27f4a85e081146"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6575dd64945bf78edd04c438"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6575dd6e9d3a0ddf660b9047"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "6575dd769d3a0ddf660b904b"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "6575dd800546f8b1de093df6"
+      },
+      {
+        "Slot": "Groin_back",
+        "Tpl": "6575dd94945bf78edd04c43c"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5c0e57ba86f7747fa141986d",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656f66b5c6baea13cd07e108"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "657b28d25f444d6dff0c6c77"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "65707fc348c7a887f2010432"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6570800612755ae0d907acf8"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "65708070f65e2491bf00972c"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "657080a212755ae0d907ad04"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "657080ca12755ae0d907ad5e"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "65708122f65e2491bf009755"
+      },
+      {
+        "Slot": "Groin_back",
+        "Tpl": "65708165696fe382cf073255"
+      }
+    ]
+  },
+  {
+    "RootTpl": "654a4a964b446df1ad03f192",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "656f66b5c6baea13cd07e108",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "609e8540d5c319764c2bc2e9",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6572e5221b5bc1185508c24f"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6572e52f73c0eabb700109a0"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6572e53c73c0eabb700109a4"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6572e54873c0eabb700109a8"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5d5d87f786f77427997cfaef",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6570e5100b57c03ec90b970a"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6570e479a6560e4ee50c2b02"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6570e5674cc0d2ab1e05edbb"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6570e59b0b57c03ec90b970e"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5c0e722886f7740458316a57",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "65730c0e292ecadbfa09ad49"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "65730c2213a2f660f60bea96"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "65730c2b292ecadbfa09ad50"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "65730c35292ecadbfa09ad54"
+      }
+    ]
+  },
+  {
+    "RootTpl": "628dc750b910320f4c27a732",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6572f1ca4c8d903cc60c874e"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6572f1d60103b4a3270332db"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6572f1e10103b4a3270332df"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6572f1edea457732140ce875"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "6572f1f7ea457732140ce879"
+      }
+    ]
+  },
+  {
+    "RootTpl": "69d3708c8d8009073d0a9df4",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "69d417691b47755f0f0aa678"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "69d416249db8f66e870a8a65"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "69d42a54fe02b60eed07a3cb"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "69d429f7944e2afebd028bf8"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "69d4299657b9d0b39908cf8d"
+      }
+    ]
+  },
+  {
+    "RootTpl": "68948ad72c87773b9f06d73f",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "68a47a76a920fa363a050bee"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "68a47a92c3f53a3898071382"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "68a47aae69e409f9e4094b65"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "68a47acfa920fa363a050c1a"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "68a47ae8f9d424639c088230"
+      }
+    ]
+  },
+  {
+    "RootTpl": "68948a95d8f2b85fb705e2a6",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "68a47a76a920fa363a050bee"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "68a47a92c3f53a3898071382"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "68a47aae69e409f9e4094b65"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "68a47acfa920fa363a050c1a"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "68a47ae8f9d424639c088230"
+      }
+    ]
+  },
+  {
+    "RootTpl": "5ab8dced86f774646209ec87",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6570f6e774d84423df065f21"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6570f71dd67d0309980a7af8"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6570f74774d84423df065f25"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6570f79c4c65ab77a6015121"
+      }
+    ]
+  },
+  {
+    "RootTpl": "6a7d896ea38adecfcb0c6cbd",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afdb577bb3bfe8fe03fd1d"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afdb577bb3bfe8fe03fd1d"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6a84a6dc035530201205a80c"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6a84a6e460e6219f160d088d"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "6a84a6d01636d7c08d0a594e"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "6a84a6a1035530201205a807"
+      }
+    ]
+  },
+  {
+    "RootTpl": "656fae5f7c2d57afe200c0d7",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "656fa8d700d62bcd2e024084",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "64afc71497cf3a403c01ff38",
+    "Attachments": []
+  },
+  {
+    "RootTpl": "64a536392d2c4e6e970f4121",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "6570653e89fd4926380b733e"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "6570658a89fd4926380b7346"
+      }
+    ]
+  },
+  {
+    "RootTpl": "66b6296d7994640992013b17",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "66b884f4c5d72b02774886eb"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "66b884eaacff495a29492849"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "66b8851678bbc0200425fa03"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "66b88521a7f72d197e70be3b"
+      },
+      {
+        "Slot": "Groin",
+        "Tpl": "66b884fd7994640992013b37"
+      }
+    ]
+  },
+  {
+    "RootTpl": "693fd0e9deee848f70054999",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      }
+    ]
+  },
+  {
+    "RootTpl": "68948b118c57a8a52301d7ae",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Left_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Right_side_plate",
+        "Tpl": "64afd81707e2cf40e903a316"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "68a47a76a920fa363a050bee"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "68a47a92c3f53a3898071382"
+      },
+      {
+        "Slot": "Soft_armor_left",
+        "Tpl": "68a47aae69e409f9e4094b65"
+      },
+      {
+        "Slot": "soft_armor_right",
+        "Tpl": "68a47acfa920fa363a050c1a"
+      },
+      {
+        "Slot": "Collar",
+        "Tpl": "68a47ae8f9d424639c088230"
+      }
+    ]
+  },
+  {
+    "RootTpl": "69e2441a18cb3157560855ec",
+    "Attachments": [
+      {
+        "Slot": "Front_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Back_plate",
+        "Tpl": "656fa99800d62bcd2e024088"
+      },
+      {
+        "Slot": "Soft_armor_front",
+        "Tpl": "68a5f30248f18317750ab20b"
+      },
+      {
+        "Slot": "Soft_armor_back",
+        "Tpl": "68a5f3a348f18317750ab4be"
+      }
+    ]
+  }
+]

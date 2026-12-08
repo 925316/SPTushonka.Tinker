@@ -1,7 +1,6 @@
 # SPTushonka.Tinker
 
-Eight small mods for SPT built from one solution. The game and SPT assemblies are stubbed under
-`stub\`, so the build needs no game install: each stub declares only the members the mods bind to.
+some small mods for SPT built from one solution.
 
 ## Build
 
