@@ -45,20 +45,22 @@ jobs:
           AFTER: ${{ github.sha }}
           REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: |
-          # Path is the source folder a change is matched against, Project is what gets built, and
-          # Root is where the built folder lands inside the game root.
+          # A pack is one top-level project folder. Every .csproj under it is built, and the whole
+          # Build/Release tree they produce (which mirrors the game root) becomes a single zip. A
+          # mod that ships a client and a server half - like QuestPass - is therefore one download,
+          # not two: client and server are no longer split into separate packs. Path is the folder a
+          # change is matched against, Name is the pack / release-asset name.
           $packs = @(
-            @{ Name = 'BrighterInteriors'; Path = 'BrighterInteriors'; Project = 'BrighterInteriors/BrighterInteriors.csproj'; Root = 'BepInEx/plugins' }
-            @{ Name = 'LootFlow';          Path = 'LootFlow';          Project = 'LootFlow/LootFlow.csproj';                   Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'MapAccess';         Path = 'MapAccess';         Project = 'MapAccess/MapAccess.csproj';                 Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'PresetTrader';      Path = 'PresetTrader';      Project = 'PresetTrader/PresetTrader.csproj';           Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'PriceSync';         Path = 'PriceSync';         Project = 'PriceSync/PriceSync.csproj';                 Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'QuestPass.Client';  Path = 'QuestPass/client';  Project = 'QuestPass/client/QuestPass.Client.csproj';   Root = 'BepInEx/plugins' }
-            @{ Name = 'QuestPass.Server';  Path = 'QuestPass/server';  Project = 'QuestPass/server/QuestPass.Server.csproj';   Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'QuickSell.Client';  Path = 'QuickSell/client';  Project = 'QuickSell/client/QuickSell.Client.csproj';   Root = 'BepInEx/plugins' }
-            @{ Name = 'SeasonFlow';        Path = 'SeasonFlow';        Project = 'SeasonFlow/SeasonFlow.csproj';               Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'GameplayTweaks';    Path = 'GameplayTweaks';    Project = 'GameplayTweaks/GameplayTweaks.csproj';       Root = 'SPT_Runtime/user/mods' }
-            @{ Name = 'TarWallet';         Path = 'TarWallet';         Project = 'TarWallet/TarWallet.csproj';                 Root = 'SPT_Runtime/user/mods' }
+            @{ Name = 'BrighterInteriors'; Path = 'BrighterInteriors' }
+            @{ Name = 'LootFlow';          Path = 'LootFlow' }
+            @{ Name = 'MapAccess';         Path = 'MapAccess' }
+            @{ Name = 'PresetTrader';      Path = 'PresetTrader' }
+            @{ Name = 'PriceSync';         Path = 'PriceSync' }
+            @{ Name = 'QuestPass';         Path = 'QuestPass' }
+            @{ Name = 'QuickSell';         Path = 'QuickSell' }
+            @{ Name = 'SeasonFlow';        Path = 'SeasonFlow' }
+            @{ Name = 'GameplayTweaks';    Path = 'GameplayTweaks' }
+            @{ Name = 'TarWallet';         Path = 'TarWallet' }
           )
 
           # Anything shared by every project invalidates all of them.
@@ -111,11 +113,38 @@ jobs:
             return
           }
 
+          $rootPath = (Get-Location).Path
           $withVersion = foreach ($pack in $selected) {
-            $version = ([xml](Get-Content $pack.Project -Raw)).Project.PropertyGroup |
-              ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1
-            if (-not $version) { throw "No <Version> in $($pack.Project)" }
-            $pack + @{ Version = $version }
+            # Project scope: build everything under the pack folder, so a client + server mod is a
+            # single pack. Paths are repo-relative with forward slashes so the Windows build job
+            # can consume them unchanged.
+            $projects = @(
+              Get-ChildItem -Path $pack.Path -Recurse -Filter *.csproj -File |
+                ForEach-Object { $_.FullName.Substring($rootPath.Length + 1).Replace('\', '/') } |
+                Sort-Object
+            )
+            if ($projects.Count -eq 0) { throw "No .csproj under $($pack.Path)" }
+
+            $versions = @()
+            $cache = $false
+            foreach ($project in $projects) {
+              $raw = Get-Content $project -Raw
+              $version = ([xml]$raw).Project.PropertyGroup |
+                ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1
+              if (-not $version) { throw "No <Version> in $project" }
+              $versions += $version
+              # A pack that restores no NuGet packages never creates the global-packages folder,
+              # and setup-dotnet's cache post-step fails saving a missing folder. Only cache packs
+              # where at least one project has a <PackageReference>.
+              if ($raw -match '<PackageReference') { $cache = $true }
+            }
+
+            $unique = @($versions | Select-Object -Unique)
+            if ($unique.Count -ne 1) {
+              throw "Every project in a pack must share one version: $($pack.Name) -> $($unique -join ', ')"
+            }
+
+            $pack + @{ Projects = $projects; Version = $unique[0]; Cache = $cache }
           }
 
           $json = ConvertTo-Json -InputObject @($withVersion) -Compress -Depth 5
@@ -137,29 +166,36 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-          cache: true
+          # Only cache packs that restore NuGet packages (see detect). A cache: true on a
+          # zero-dependency pack makes the post-step fail saving a nonexistent packages folder.
+          cache: ${{ matrix.pack.Cache }}
           cache-dependency-path: '**/*.csproj'
 
       - name: Build ${{ matrix.pack.Name }}
         shell: pwsh
         env:
-          PROJECT: ${{ matrix.pack.Project }}
+          PROJECTS: ${{ toJSON(matrix.pack.Projects) }}
         run: |
-          dotnet build $env:PROJECT -c Release -warnaserror
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($project in ($env:PROJECTS | ConvertFrom-Json)) {
+            Write-Host "::group::dotnet build $project"
+            dotnet build $project -c Release -warnaserror
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            Write-Host '::endgroup::'
+          }
 
-      # The zip holds the tree from the game root, so extracting it over the install is the whole
-      # installation step. Entries are written explicitly instead of through Compress-Archive,
-      # because that cmdlet emits backslash separators on Windows PowerShell and some unzip tools
-      # then produce one flat file whose name contains backslashes.
+      # Build/Release mirrors the game root, so zipping that whole tree ships the pack as one
+      # archive no matter how many projects fed it: a client + server mod ends up with both
+      # BepInEx/plugins and SPT_Runtime/user/mods inside the same zip. Entries are written
+      # explicitly instead of through Compress-Archive, because that cmdlet emits backslash
+      # separators on Windows PowerShell and some unzip tools then produce one flat file whose
+      # name contains backslashes.
       - name: Package ${{ matrix.pack.Name }}
         shell: pwsh
         env:
           PACK: ${{ matrix.pack.Name }}
-          ROOT: ${{ matrix.pack.Root }}
           VERSION: ${{ matrix.pack.Version }}
         run: |
-          $built = "Build/Release/$env:ROOT/$env:PACK"
+          $built = 'Build/Release'
           if (-not (Test-Path $built)) { throw "Nothing was built at $built" }
 
           New-Item -ItemType Directory -Force dist | Out-Null
@@ -169,13 +205,15 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $source = (Resolve-Path $built).Path
-          $prefix = "$env:ROOT/$env:PACK"
+          $files = @(Get-ChildItem $source -Recurse -File)
+          if ($files.Count -eq 0) { throw "Nothing was built under $built" }
+
           $archive = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
           try {
-            Get-ChildItem $source -Recurse -File | ForEach-Object {
-              $relative = $_.FullName.Substring($source.Length + 1).Replace('\', '/')
+            foreach ($file in $files) {
+              $relative = $file.FullName.Substring($source.Length + 1).Replace('\', '/')
               [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-                $archive, $_.FullName, "$prefix/$relative")
+                $archive, $file.FullName, $relative)
             }
           } finally {
             $archive.Dispose()
@@ -209,7 +247,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PACKS: ${{ needs.detect.outputs.packs }}
           SHA: ${{ github.sha }}
-          BEFORE: ${{ github.event.before }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -219,13 +256,11 @@ jobs:
           mapfile -t names < <(jq -r '.[].Name' <<<"$PACKS")
           echo "Packs in this run: ${names[*]}"
 
-          if [ -n "$BEFORE" ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
-            range="$BEFORE..$SHA"
-          else
-            range=""
-          fi
-
-          # Notes: one table for what was rebuilt, then the commits that touched each pack.
+          # The pack name in the table is a direct link to its zip, so a reader lands on a download
+          # without scrolling to the collapsed assets section. The URL is the canonical
+          # release-asset URL; it resolves as soon as the zip is uploaded below, so the table can be
+          # built before the upload. The hash comes from the very artifact about to be uploaded
+          # (already downloaded into dist), so no extra API round-trip is needed.
           notes=$(mktemp)
           {
             echo "Automated build of \`${SHA:0:7}\`. Every zip holds the tree from the game root, so"
@@ -233,12 +268,22 @@ jobs:
             echo
             echo "## Rebuilt in this run"
             echo
-            echo "| Pack | Version | Deploy to |"
-            echo "| --- | --- | --- |"
-            jq -r '.[] | "| \(.Name) | `\(.Version)` | `\(.Root)/` |"' <<<"$PACKS"
+            echo "Click a pack name to download its zip."
             echo
-            echo "## Changes"
+            echo "| Pack | Version | SHA256 |"
+            echo "| --- | --- | --- |"
           } > "$notes"
+
+          for name in "${names[@]}"; do
+            version=$(jq -r --arg n "$name" '.[] | select(.Name == $n) | .Version' <<<"$PACKS")
+            asset="$name-$version.zip"
+            url="https://github.com/$REPO/releases/download/$tag/$asset"
+            hash=$(sha256sum "dist/$asset" | cut -d' ' -f1)
+            printf '| [%s](%s) | `%s` | `sha256:%s` |\n' "$name" "$url" "$version" "$hash" >> "$notes"
+          done
+
+          echo >> "$notes"
+          echo "## Changes" >> "$notes"
 
           for name in "${names[@]}"; do
             path=$(jq -r --arg n "$name" '.[] | select(.Name == $n) | .Path' <<<"$PACKS")
@@ -247,22 +292,20 @@ jobs:
               echo "### $name"
               echo
             } >> "$notes"
-            # An empty pathspec makes git log fail, and the failure would be swallowed below into
-            # a wrong "shared build change" line, so skip the log entirely in that case.
+            # An empty pathspec makes git log fail; guard it so a failure is not read as "no commit".
             log=""
             if [ -n "$path" ]; then
-              if [ -n "$range" ]; then
-                log=$(git log --format='- %h %s' "$range" -- "$path" || true)
-              else
-                log=$(git log --format='- %h %s' -10 -- "$path" || true)
-              fi
+              log=$(git log -1 --format='- %h %s' -- "$path" || true)
             fi
             if [ -n "$log" ]; then
               echo "$log" >> "$notes"
             else
-              echo "Shared build change only." >> "$notes"
+              echo "No commit touches this pack yet." >> "$notes"
             fi
           done
+
+          echo >> "$notes"
+          echo "Built by [run]($RUN_URL) from \`${SHA:0:7}\`." >> "$notes"
 
           if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release $tag exists, updating it."
@@ -292,18 +335,6 @@ jobs:
           for zip in dist/*.zip; do
             gh release upload "$tag" "$zip" --repo "$REPO" --clobber
           done
-
-          {
-            echo
-            echo "## All downloads"
-            echo
-            echo "| Asset | Bytes | SHA256 |"
-            echo "| --- | --- | --- |"
-            gh release view "$tag" --repo "$REPO" --json assets \
-              --jq '.assets[] | "| \(.name) | \(.size) | \(.digest // "n/a") |"'
-            echo
-            echo "Built by [run]($RUN_URL) from \`${SHA:0:7}\`."
-          } >> "$notes"
 
           gh release edit "$tag" --repo "$REPO" --title "Latest build" --notes-file "$notes"
 
