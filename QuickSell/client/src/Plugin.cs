@@ -9,7 +9,7 @@ namespace QuickSell.Client;
 public sealed class Plugin : BasePlugin
 {
     public const string Guid = "com.sp.bela.quicksell.client";
-    public const string Version = "0.2.0";
+    public const string Version = "0.2.1";
 
     private Harmony? _harmony;
 

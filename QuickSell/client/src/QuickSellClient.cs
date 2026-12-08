@@ -43,7 +43,7 @@ internal static class QuickSellClient
 
         harmony.PatchAll(typeof(ItemUiContextUpdatePatch));
 
-        // Kept separate from the hotkey patch: a tooltip target that fails to resolve must not take
+        // Separate from the hotkey patch: a tooltip target that fails to resolve must not take
         // selling down with it.
         try
         {
@@ -187,50 +187,6 @@ internal static class QuickSellClient
         }
 
         return IsSellableLocation(item) ? item : null;
-    }
-
-    /// <summary>
-    /// The item the hovered tooltip describes. Prices are informational, so unlike
-    /// <see cref="HoveredItem"/> a pinned or worn item still shows them.
-    /// </summary>
-    internal static Item? TooltipItem()
-    {
-        if (!IsTooltipEnabled)
-        {
-            return null;
-        }
-
-        var context = ItemUiContext.Instance?.CurrentItemContext;
-        if (context == null || !IsPriceView(context.ViewType))
-        {
-            ReportPriceView(context?.ViewType);
-            return null;
-        }
-
-        return context.Item;
-    }
-
-    // One line per refused view type, so a missing price line names the screen it appeared on.
-    private static readonly System.Collections.Generic.HashSet<int> ReportedViews = new();
-
-    private static void ReportPriceView(EItemViewType? viewType)
-    {
-        if (viewType != null && ReportedViews.Count < 8 && ReportedViews.Add((int)viewType.Value))
-        {
-            Log($"QuickSell: tooltip prices skipped on view {viewType}");
-        }
-    }
-
-    private static bool IsPriceView(EItemViewType viewType)
-    {
-        return IsInventoryView(viewType)
-            || viewType == EItemViewType.ScavInventory
-            || viewType == EItemViewType.TradingPlayer
-            || viewType == EItemViewType.TradingTrader
-            || viewType == EItemViewType.TradingSell
-            || viewType == EItemViewType.Ragfair
-            || viewType == EItemViewType.Handbook
-            || viewType == EItemViewType.Quest;
     }
 
     /// <summary>

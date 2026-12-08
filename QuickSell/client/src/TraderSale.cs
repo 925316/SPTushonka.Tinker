@@ -23,23 +23,39 @@ internal static class TraderSale
     private static Trader? _firstTrader;
     private static IEftSession? _pendingSession;
     private static Item? _pendingItem;
+    private static bool _raidSupplyRequested;
     private static long _deadline;
     private static long _lastRefresh;
 
     /// <summary>
-    /// Fetches supply data for every sale trader once per session: without it the first Ctrl press
-    /// waits for a round trip, and after a raid the game replaces its Trader objects while the
-    /// session object stays the same, so the set is re-checked by identity.
-    ///
-    /// In a raid nothing can be refreshed and a raid session may expose a Trader set with no supply
-    /// data at all, so the set collected in the menu is kept as it is.
+    /// Fetches supply data for every sale trader once per session: without it a price lookup answers
+    /// "no value". After a raid the game replaces its Trader objects while the session object stays
+    /// the same, so the set is re-checked by identity.
     /// </summary>
     internal static void Preload(IEftSession session)
     {
-        if (EFT.InGameStatus.InRaid && Traders.Count > 0)
+        if (EFT.InGameStatus.InRaid)
         {
+            // The menu-time set is the one whose _supplyData is still loaded, which is what the
+            // tooltip and the Ctrl press read, so it is kept. A raid entered without any set gets
+            // one collected, and asking for assortments is allowed once for the session that never
+            // opened a trader screen.
+            if (Traders.Count == 0)
+            {
+                CollectTraders(session);
+                Version++;
+            }
+
+            if (!_raidSupplyRequested && AnyPriceMissing())
+            {
+                _raidSupplyRequested = true;
+                RequestAssortments();
+            }
+
             return;
         }
+
+        _raidSupplyRequested = false;
 
         if (ReferenceEquals(_preloadedSession, session) && SameTraderSet(session))
         {
@@ -49,12 +65,10 @@ internal static class TraderSale
         _preloadedSession = session;
         CollectTraders(session);
         Version++;
-
-        if (!EFT.InGameStatus.InRaid)
-        {
-            RequestAssortments();
-        }
+        RequestAssortments();
     }
+
+    internal static int Count => Traders.Count;
 
     /// <summary>
     /// Containment, not a positional check: collecting skips raid-only traders, so the recorded
