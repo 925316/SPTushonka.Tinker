@@ -32,4 +32,32 @@ namespace Comfort.Common
             return null;
         }
     }
+
+    /// <summary>Game-wide singleton registry; GameWorld is reached through Singleton&lt;GameWorld&gt;.Instance.</summary>
+    public class Singleton<T>
+        where T : class
+    {
+        public static T Instance
+        {
+            get { return null!; }
+        }
+
+        public static bool Instantiated
+        {
+            get { return false; }
+        }
+
+        public static void Create(T instance)
+        {
+        }
+
+        public static void Release()
+        {
+        }
+
+        public static bool TryRelease()
+        {
+            return false;
+        }
+    }
 }

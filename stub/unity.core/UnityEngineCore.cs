@@ -71,6 +71,14 @@ namespace UnityEngine
             return original;
         }
 
+        public static void DontDestroyOnLoad(Object target)
+        {
+        }
+
+        public static void Destroy(Object obj)
+        {
+        }
+
         public override bool Equals(object other)
         {
             return ReferenceEquals(this, other);
@@ -90,6 +98,8 @@ namespace UnityEngine
     /// <summary>Values are baked into call sites.</summary>
     public enum KeyCode
     {
+        F = 102,
+        O = 111,
         RightShift = 303,
         LeftShift = 304,
         RightControl = 305,
@@ -136,7 +146,18 @@ namespace UnityEngine
         {
         }
 
+        public GameObject(string name)
+        {
+        }
+
         public Transform transform { get; }
+
+        /// <summary>Injected managed MonoBehaviours are attached through this.</summary>
+        public T AddComponent<T>()
+            where T : Component
+        {
+            return default!;
+        }
 
         public T GetComponent<T>()
         {
@@ -153,6 +174,10 @@ namespace UnityEngine
         public Transform parent { get; set; }
 
         public Transform root { get; }
+
+        public Vector3 position { get; set; }
+
+        public Vector3 localPosition { get; set; }
 
         public Transform Find(string n)
         {

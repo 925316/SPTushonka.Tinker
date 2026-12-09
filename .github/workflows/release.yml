@@ -59,6 +59,7 @@ jobs:
             @{ Name = 'PriceSync';         Path = 'PriceSync' }
             @{ Name = 'QuestPass';         Path = 'QuestPass' }
             @{ Name = 'QuickSell';         Path = 'QuickSell' }
+            @{ Name = 'ItemSense';         Path = 'ItemSense' }
             @{ Name = 'SeasonFlow';        Path = 'SeasonFlow' }
             @{ Name = 'GameplayTweaks';    Path = 'GameplayTweaks' }
             @{ Name = 'TarWallet';         Path = 'TarWallet' }

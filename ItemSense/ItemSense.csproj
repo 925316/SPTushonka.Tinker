@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- Client-only "item sense" pack: double-tap F flashes nearby loot, double-tap O flashes the
+         exfiltration points. Built against the compile-time stubs under stub\, so the build needs no
+         game install; at runtime BepInEx has already loaded the real assemblies, whose identities
+         match the stubs. -->
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+
+        <!-- Build mirrors the game root, so one copy deploys the pack. -->
+        <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\BepInEx\plugins\$(MSBuildProjectName)\</OutputPath>
+        <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\Build\Intermediate\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\stub\bepinex.core\BepInExCoreStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\bepinex.unity.il2cpp\BepInExUnityIl2CppStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\comfort\ComfortStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\il2cppmscorlib\Il2CppMscorlibStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.core\UnityCoreStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <!-- Listed only to stop these transitively-referenced stubs (via Assembly-CSharp) from being
+             copied into the plugin folder: a stub next to the plugin would shadow the real module. -->
+        <ProjectReference Include="..\stub\unity.ui\UnityUiStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.textmeshpro\UnityTextMeshProStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.inputlegacy\UnityInputLegacyStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.imgui\UnityImguiStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.textrendering\UnityTextRenderingStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\assemblycsharp\AssemblyCSharpStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+    </ItemGroup>
+
+</Project>

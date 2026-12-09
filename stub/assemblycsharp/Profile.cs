@@ -4,6 +4,9 @@ namespace EFT;
 public class Profile
 {
     public ProfileVariablesStorage ProfileVariables { get; set; } = new();
+
+    /// <summary>Owns the player's wishlist; used to highlight wishlisted loot in the ESP.</summary>
+    public WishlistManager WishlistManager { get; set; }
 }
 
 public class ProfileVariablesStorage

@@ -68,6 +68,8 @@ namespace EFT.InventoryLogic
 
         public EFT.MongoID TemplateId { get; set; }
 
+        public ItemTemplate Template { get; }
+
         public int StackObjectsCount { get; set; }
 
         public EItemPinLockState PinLockState { get; set; }
@@ -75,6 +77,24 @@ namespace EFT.InventoryLogic
         public bool CanSellOnRagfair { get; }
 
         public ItemAddress Parent { get; }
+
+        public string Name { get; }
+
+        public string ShortName { get; }
+
+        public bool QuestItem { get; }
+    }
+
+    /// <summary>Item template; the *LocalizationKey members are locale keys resolved via Localized().</summary>
+    public class ItemTemplate : Il2CppObjectBase
+    {
+        public string Name { get; }
+
+        public string ShortName { get; }
+
+        public string NameLocalizationKey { get; }
+
+        public string ShortNameLocalizationKey { get; }
     }
 
     public class CompoundItem : Item

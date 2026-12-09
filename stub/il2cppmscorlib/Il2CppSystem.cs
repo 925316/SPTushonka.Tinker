@@ -101,6 +101,40 @@ namespace Il2CppSystem.Collections.Generic
         }
     }
 
+    public class List<T> : Il2CppSystem.Object
+    {
+        public int Count
+        {
+            get { return 0; }
+        }
+
+        public T this[int index]
+        {
+            get { return default!; }
+        }
+
+        public void Add(T item)
+        {
+        }
+    }
+
+    public class HashSet<T> : Il2CppSystem.Object
+    {
+        public int Count
+        {
+            get { return 0; }
+        }
+
+        public bool Contains(T item)
+        {
+            return false;
+        }
+
+        public void Add(T item)
+        {
+        }
+    }
+
     /// <summary>Implements the managed interface in the real assembly, so foreach binds to it.</summary>
     public interface IEnumerable<T> : System.Collections.Generic.IEnumerable<T>
     {

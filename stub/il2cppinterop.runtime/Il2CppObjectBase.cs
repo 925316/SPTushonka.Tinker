@@ -98,3 +98,29 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
         }
     }
 }
+
+namespace Il2CppInterop.Runtime.Injection
+{
+    /// <summary>Registers a managed class (e.g. a MonoBehaviour) so il2cpp can instantiate it.</summary>
+    public static class ClassInjector
+    {
+        public static void RegisterTypeInIl2Cpp<T>()
+            where T : class
+        {
+        }
+
+        public static void RegisterTypeInIl2Cpp<T>(RegisterTypeOptions options)
+            where T : class
+        {
+        }
+
+        public static void RegisterTypeInIl2Cpp(System.Type type)
+        {
+        }
+    }
+
+    public class RegisterTypeOptions
+    {
+        public bool LogSuccess { get; set; }
+    }
+}

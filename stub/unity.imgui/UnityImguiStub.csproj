@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile-time surface of UnityEngine.IMGUIModule. GUI/GUIStyle live here, not in CoreModule,
+       so they need this assembly's identity to bind at runtime. -->
+  <PropertyGroup>
+    <AssemblyName>UnityEngine.IMGUIModule</AssemblyName>
+    <RootNamespace>UnityEngine</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
+    <ProjectReference Include="..\unity.textrendering\UnityTextRenderingStub.csproj" />
+    <ProjectReference Include="..\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj" />
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
+  </ItemGroup>
+
+</Project>
