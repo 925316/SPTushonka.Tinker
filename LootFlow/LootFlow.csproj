@@ -11,9 +11,9 @@
         <!-- HarmonyX only: SPT_Runtime already ships 0Harmony.dll, and a second copy next to the
              mod would patch with its own instance instead of the server's. -->
         <PackageReference Include="HarmonyX" Version="2.16.1" ExcludeAssets="runtime" />
-        <PackageReference Include="SPTushonka.Common" Version="5.0.0-pre.202612031808" />
-        <PackageReference Include="SPTushonka.DI" Version="5.0.0-pre.202612031808" />
-        <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.202612031808" />
+        <PackageReference Include="SPTushonka.Common" Version="5.0.0-pre.202612092008" />
+        <PackageReference Include="SPTushonka.DI" Version="5.0.0-pre.202612092008" />
+        <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.202612092008" />
     </ItemGroup>
 
 </Project>
