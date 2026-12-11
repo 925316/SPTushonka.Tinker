@@ -28,12 +28,15 @@ internal static class SenseRuntime
     private sealed class ItemHit
     {
         internal UnityEngine.Object Source = null!;
+        internal int Key;
         internal Vector3 World;
         internal float X;
         internal float Y;
         internal float WorldRadius;
         internal string Color = "FFFFFF";
         internal string Text = string.Empty;
+        internal float Born;
+        internal float Expire;
         internal GlowQuad? Glow;
     }
 
@@ -48,14 +51,16 @@ internal static class SenseRuntime
     private static DoubleTap _itemTap = null!;
     private static DoubleTap _exfilTap = null!;
 
-    private static float _itemUntil;
     private static float _exfilUntil;
     private static bool _inRaid;
 
     private static readonly List<Mark> ItemMarks = new();
     private static readonly List<Mark> ExfilMarks = new();
     private static readonly List<ItemHit> Hits = new();
+    // Live highlights: every double-tap's frozen batch coexists here. Dictionary keyed by object instance
+    // so re-scanning an already-lit object refreshes its life instead of stacking a second highlight.
     private static readonly List<ItemHit> Snapshot = new();
+    private static readonly Dictionary<int, ItemHit> Live = new();
 
     // Ambient highlight: a real point Light on each sensed object lights it up in the world. No icon/sprite
     // and no glowing sphere — just illumination, like the reference mod's light.
@@ -63,6 +68,9 @@ internal static class SenseRuntime
     private const int MaxHalos = 64;
     private const float GlowLightIntensity = 2.0f;
     private const float GlowLightRange = 3.5f;
+    // Ease the flash in at the start and out at the end so it fades instead of popping to full.
+    private const float GlowFadeIn = 0.45f;
+    private const float GlowFadeOut = 0.8f;
 
     // Containers and corpses get their own fixed colours so they stand apart from priced items.
     private const string ContainerColor = "5C2EFF";
@@ -131,6 +139,7 @@ internal static class SenseRuntime
         ExfilMarks.Clear();
         Hits.Clear();
         Snapshot.Clear();
+        Live.Clear();
         ClearGlows();
     }
 
@@ -169,11 +178,12 @@ internal static class SenseRuntime
         }
 
         float now = Time.time;
-        // Only a fresh press while nothing is highlighted starts a new sense. While a highlight is active
-        // the set and its brightness stay locked for the whole duration — repeat taps do nothing.
-        if (_cfg.ShowItems.Value && _itemTap.Poll() && now >= _itemUntil)
+        // Every fresh double-tap adds its own frozen batch. Batches overlap and each item fades on its own
+        // schedule, so re-tapping while running keeps things flowing instead of waiting for the previous
+        // batch to die first. An object that is already lit is refreshed (kept alive), never re-added or
+        // restarted, so repeat taps never stack lights or re-trigger a fade.
+        if (_cfg.ShowItems.Value && _itemTap.Poll())
         {
-            // Snapshot the loot around the player right now; this exact set stays lit for the duration.
             try
             {
                 CaptureSnapshot(me);
@@ -182,8 +192,6 @@ internal static class SenseRuntime
             {
                 Warn("loot", ex);
             }
-
-            _itemUntil = now + _cfg.Duration.Value;
         }
 
         if (_cfg.ShowExfils.Value && _exfilTap.Poll())
@@ -191,11 +199,7 @@ internal static class SenseRuntime
             _exfilUntil = now + _cfg.Duration.Value;
         }
 
-        if (now >= _itemUntil)
-        {
-            Snapshot.Clear();
-            ClearGlows();
-        }
+        ExpireHighlights(now);
 
         ItemMarks.Clear();
         ExfilMarks.Clear();
@@ -207,7 +211,7 @@ internal static class SenseRuntime
             return;
         }
 
-        if (now < _itemUntil)
+        if (Snapshot.Count > 0)
         {
             BuildHitsFromSnapshot(cam);
 
@@ -238,10 +242,9 @@ internal static class SenseRuntime
 
     // Overlap the player with physics colliders, like Amands: only real, physical world objects are
     // sensed (logical items with no body never appear). Each collider is classified as corpse /
-    // container / loose item, then the resulting set and world positions are frozen for the duration.
+    // container / loose item, then the new ones are frozen at their world point and added to the live set.
     private static void CaptureSnapshot(Player me)
     {
-        Snapshot.Clear();
         Vector3 origin = me.Position;
         float radius = _cfg.Radius.Value;
         var seen = new HashSet<int>();
@@ -266,7 +269,7 @@ internal static class SenseRuntime
             Warn("scan-deadbody", ex);
         }
 
-        BuildGlows();
+        EnsureGlows();
     }
 
     private static void CollectInteractive(Vector3 origin, float radius, int mask, HashSet<int> seen, Player me)
@@ -310,9 +313,13 @@ internal static class SenseRuntime
             if (corpse != null)
             {
                 GameObject root = corpse.gameObject;
-                if (root != null && root.activeInHierarchy && seen.Add(root.GetInstanceID()))
+                if (root != null && root.activeInHierarchy)
                 {
-                    AddCorpse(root, pos, worldRadius);
+                    int key = root.GetInstanceID();
+                    if (seen.Add(key))
+                    {
+                        AddCorpse(root, key, pos, worldRadius);
+                    }
                 }
 
                 continue;
@@ -322,9 +329,13 @@ internal static class SenseRuntime
             if (container != null)
             {
                 GameObject root = container.gameObject;
-                if (root != null && root.activeInHierarchy && seen.Add(root.GetInstanceID()))
+                if (root != null && root.activeInHierarchy)
                 {
-                    AddContainer(container, root, pos, worldRadius);
+                    int key = root.GetInstanceID();
+                    if (seen.Add(key))
+                    {
+                        AddContainer(container, root, key, pos, worldRadius);
+                    }
                 }
 
                 continue;
@@ -334,9 +345,13 @@ internal static class SenseRuntime
             if (lootItem != null)
             {
                 GameObject root = lootItem.gameObject;
-                if (root != null && root.activeInHierarchy && seen.Add(root.GetInstanceID()))
+                if (root != null && root.activeInHierarchy)
                 {
-                    AddItem(lootItem, pos, worldRadius, me);
+                    int key = root.GetInstanceID();
+                    if (seen.Add(key))
+                    {
+                        AddItem(lootItem, key, pos, worldRadius, me);
+                    }
                 }
             }
         }
@@ -375,7 +390,8 @@ internal static class SenseRuntime
                 continue;
             }
 
-            if (!seen.Add(go.GetInstanceID()))
+            int key = go.GetInstanceID();
+            if (!seen.Add(key))
             {
                 continue;
             }
@@ -387,14 +403,19 @@ internal static class SenseRuntime
                 GlowWorldRadius,
                 2.0f
             );
-            AddCorpse(go, pos, worldRadius);
+            AddCorpse(go, key, pos, worldRadius);
         }
     }
 
-    private static void AddItem(LootItem lootItem, Vector3 pos, float worldRadius, Player me)
+    private static void AddItem(LootItem lootItem, int key, Vector3 pos, float worldRadius, Player me)
     {
         Item? item = lootItem.Item;
         if (item == null)
+        {
+            return;
+        }
+
+        if (RefreshLive(key))
         {
             return;
         }
@@ -406,7 +427,7 @@ internal static class SenseRuntime
         bool wishlist = _cfg.HighlightWishlist.Value && IsWishlisted(me, item);
         bool kappa = _cfg.HighlightKappa.Value && KappaBook.Contains(templateId);
 
-        Snapshot.Add(new ItemHit
+        AddLive(key, new ItemHit
         {
             Source = lootItem,
             World = pos,
@@ -416,9 +437,14 @@ internal static class SenseRuntime
         });
     }
 
-    private static void AddContainer(LootableContainer container, GameObject go, Vector3 pos, float worldRadius)
+    private static void AddContainer(LootableContainer container, GameObject go, int key, Vector3 pos, float worldRadius)
     {
-        Snapshot.Add(new ItemHit
+        if (RefreshLive(key))
+        {
+            return;
+        }
+
+        AddLive(key, new ItemHit
         {
             Source = go,
             World = pos,
@@ -428,9 +454,14 @@ internal static class SenseRuntime
         });
     }
 
-    private static void AddCorpse(GameObject go, Vector3 pos, float worldRadius)
+    private static void AddCorpse(GameObject go, int key, Vector3 pos, float worldRadius)
     {
-        Snapshot.Add(new ItemHit
+        if (RefreshLive(key))
+        {
+            return;
+        }
+
+        AddLive(key, new ItemHit
         {
             Source = go,
             World = pos,
@@ -438,6 +469,28 @@ internal static class SenseRuntime
             Color = CorpseColor,
             Text = "尸体",
         });
+    }
+
+    // An object already lit: push its expiry forward so it keeps glowing, without resetting its fade.
+    private static bool RefreshLive(int key)
+    {
+        if (Live.TryGetValue(key, out ItemHit? existing))
+        {
+            existing.Expire = Time.time + _cfg.Duration.Value;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void AddLive(int key, ItemHit hit)
+    {
+        float now = Time.time;
+        hit.Key = key;
+        hit.Born = now;
+        hit.Expire = now + _cfg.Duration.Value;
+        Live[key] = hit;
+        Snapshot.Add(hit);
     }
 
     private static string ContainerName(LootableContainer container)
@@ -691,13 +744,17 @@ internal static class SenseRuntime
         }
     }
 
-    // Build one light per frozen snapshot entry (capped). Called once per capture.
-    private static void BuildGlows()
+    // Give a light to any live entry that does not have one yet, up to the halo cap. Called once per capture;
+    // entries that already have a light keep it, so batches stack without rebuilding everything.
+    private static void EnsureGlows()
     {
-        ClearGlows();
-        int count = Math.Min(Snapshot.Count, MaxHalos);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < Snapshot.Count && _glows.Count < MaxHalos; i++)
         {
+            if (Snapshot[i].Glow != null)
+            {
+                continue;
+            }
+
             GlowQuad? glow = CreateGlow(HexToColor(Snapshot[i].Color));
             if (glow == null)
             {
@@ -706,6 +763,33 @@ internal static class SenseRuntime
 
             Snapshot[i].Glow = glow;
             _glows.Add(glow);
+        }
+    }
+
+    // Drop entries whose life has run out, freeing their light for later batches.
+    private static void ExpireHighlights(float now)
+    {
+        for (int i = Snapshot.Count - 1; i >= 0; i--)
+        {
+            ItemHit hit = Snapshot[i];
+            if (now < hit.Expire)
+            {
+                continue;
+            }
+
+            GlowQuad? glow = hit.Glow;
+            if (glow != null)
+            {
+                if (glow.Go != null)
+                {
+                    UnityEngine.Object.Destroy(glow.Go);
+                }
+
+                _glows.Remove(glow);
+            }
+
+            Live.Remove(hit.Key);
+            Snapshot.RemoveAt(i);
         }
     }
 
@@ -723,14 +807,17 @@ internal static class SenseRuntime
         _glows.Clear();
     }
 
-    // Keep each light on its object's frozen world point at constant brightness for the whole duration:
-    // no fade, no per-press re-highlight. Off-screen lights are disabled to stay cheap.
+    // Keep each light on its object's frozen world point, with a per-item fade: ease in at birth, hold, ease
+    // out as its own life runs down. Overlapping batches cross-fade smoothly instead of blocking. Off-screen
+    // lights are disabled to stay cheap.
     private static void UpdateGlows(Camera cam)
     {
         if (_glows.Count == 0)
         {
             return;
         }
+
+        float now = Time.time;
 
         for (int i = 0; i < Snapshot.Count; i++)
         {
@@ -758,10 +845,26 @@ internal static class SenseRuntime
                 continue;
             }
 
+            // Per-item envelope from this hit's own birth/expiry.
+            float life = Math.Max(0.1f, hit.Expire - hit.Born);
+            float fadeIn = Math.Min(GlowFadeIn, life * 0.4f);
+            float fadeOut = Math.Min(GlowFadeOut, life * 0.5f);
+            float elapsed = now - hit.Born;
+            float remain = hit.Expire - now;
+            float factor = 1f;
+            if (elapsed < fadeIn)
+            {
+                factor = Mathf.Clamp01(elapsed / fadeIn);
+            }
+            if (remain < fadeOut)
+            {
+                factor = Math.Min(factor, Mathf.Clamp01(remain / fadeOut));
+            }
+
             glow.Go.SetActive(true);
             glow.Go.transform.position = hit.World;
             glow.Light.enabled = true;
-            glow.Light.intensity = GlowLightIntensity;
+            glow.Light.intensity = GlowLightIntensity * factor;
             glow.Light.range = GlowLightRange;
         }
     }
