@@ -24,6 +24,11 @@ namespace UnityEngine
             get { return new Vector3(1f, 1f, 1f); }
         }
 
+        public static Vector3 up
+        {
+            get { return new Vector3(0f, 1f, 0f); }
+        }
+
         public float magnitude
         {
             get { return Mathf.Sqrt(x * x + y * y + z * z); }
@@ -188,6 +193,16 @@ namespace UnityEngine
         }
     }
 
+    /// <summary>Real enum; only RGBA32 is used (value 4).</summary>
+    public enum TextureFormat
+    {
+        Alpha8 = 1,
+        RGB24 = 3,
+        RGBA32 = 4,
+        ARGB32 = 5,
+        RGB565 = 7,
+    }
+
     public class Texture : Object
     {
     }
@@ -198,9 +213,118 @@ namespace UnityEngine
         {
         }
 
+        public Texture2D(int width, int height, TextureFormat format, bool mipChain)
+        {
+        }
+
         public static Texture2D whiteTexture
         {
             get { return null!; }
         }
+
+        public int width
+        {
+            get { return 0; }
+        }
+
+        public int height
+        {
+            get { return 0; }
+        }
+
+        public void SetPixels32(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Color32> colors)
+        {
+        }
+
+        public void Apply()
+        {
+        }
+    }
+
+    /// <summary>Real struct; r/g/b/a are bytes.</summary>
+    public struct Color32
+    {
+        public byte r;
+        public byte g;
+        public byte b;
+        public byte a;
+
+        public Color32(byte r, byte g, byte b, byte a)
+        {
+            this.r = r;
+            this.g = g;
+            this.b = b;
+            this.a = a;
+        }
+    }
+
+    public class Renderer : Component
+    {
+        public Material material { get; set; }
+
+        public UnityEngine.Rendering.ShadowCastingMode shadowCastingMode { get; set; }
+
+        public bool receiveShadows { get; set; }
+    }
+
+    public class SpriteRenderer : Renderer
+    {
+        public Sprite sprite { get; set; }
+
+        public Color color { get; set; }
+    }
+
+    /// <summary>Real struct in UnityEngine.CoreModule; only stored/assigned here (billboarding).</summary>
+    public struct Quaternion
+    {
+        public float x;
+        public float y;
+        public float z;
+        public float w;
+
+        public static Quaternion identity
+        {
+            get { return new Quaternion { x = 0f, y = 0f, z = 0f, w = 1f }; }
+        }
+    }
+
+    /// <summary>Values are baked into call sites; keep the real numeric values.</summary>
+    public enum LightType
+    {
+        Spot = 0,
+        Directional = 1,
+        Point = 2,
+        Area = 3,
+        Disc = 4,
+    }
+
+    public enum LightShadows
+    {
+        None = 0,
+        Hard = 1,
+        Soft = 2,
+    }
+
+    public enum LightRenderMode
+    {
+        Auto = 0,
+        ForcePixel = 1,
+        ForceVertex = 2,
+    }
+
+    /// <summary>Real type in UnityEngine.CoreModule. Only the members the glow uses are declared.</summary>
+    public class Light : Behaviour
+    {
+        public LightType type { get; set; }
+
+        public Color color { get; set; }
+
+        public float range { get; set; }
+
+        public float intensity { get; set; }
+
+        public LightShadows shadows { get; set; }
+
+        public LightRenderMode renderMode { get; set; }
     }
 }

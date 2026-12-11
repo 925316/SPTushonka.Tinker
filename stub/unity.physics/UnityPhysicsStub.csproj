@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile-time surface of UnityEngine.PhysicsModule. Physics.OverlapSphere and Collider live here,
+       not in CoreModule, so this assembly identity is required for the physics scan to bind at runtime. -->
+  <PropertyGroup>
+    <AssemblyName>UnityEngine.PhysicsModule</AssemblyName>
+    <RootNamespace>UnityEngine</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
+    <ProjectReference Include="..\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj" />
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
+  </ItemGroup>
+
+</Project>

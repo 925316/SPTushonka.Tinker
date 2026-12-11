@@ -91,6 +91,23 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
         }
     }
 
+    /// <summary>Marshals a value-type array (e.g. Color32[]) for il2cpp interop arguments.</summary>
+    public class Il2CppStructArray<T> : Il2CppArrayBase<T>
+    {
+        public Il2CppStructArray(T[] array)
+        {
+        }
+
+        public Il2CppStructArray(long length)
+        {
+        }
+
+        public static implicit operator Il2CppStructArray<T>(T[] array)
+        {
+            return null!;
+        }
+    }
+
     public class Il2CppStringArray : Il2CppArrayBase<string>
     {
         public Il2CppStringArray(string[] array)

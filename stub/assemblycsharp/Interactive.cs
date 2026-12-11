@@ -44,6 +44,24 @@ namespace EFT.Interactive
     {
     }
 
+    /// <summary>Live client subclass component found on loose world loot.</summary>
+    public class ObservedLootItem : LootItem
+    {
+    }
+
+    /// <summary>Base of world interactive objects (containers, doors, ...).</summary>
+    public class WorldInteractiveObject : UnityEngine.MonoBehaviour
+    {
+    }
+
+    /// <summary>A lootable container (duffle bag, jacket, safe...): physical, but not a LootItem.</summary>
+    public class LootableContainer : WorldInteractiveObject
+    {
+        public EFT.InventoryLogic.ItemController ItemOwner { get; }
+
+        public string Template { get; }
+    }
+
     /// <summary>Values are baked into call sites; keep them identical to the real enum.</summary>
     public enum EExfiltrationStatus
     {

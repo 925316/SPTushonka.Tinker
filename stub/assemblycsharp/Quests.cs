@@ -113,5 +113,6 @@ namespace EFT.InventoryLogic
 {
     public class ItemController
     {
+        public EFT.InventoryLogic.Item RootItem { get; }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx.Logging;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Comfort.Common;
 using CommonAssets.Scripts.Game;
 using EFT;
@@ -24,6 +25,24 @@ internal static class SenseRuntime
         internal string Markup = string.Empty;
     }
 
+    private sealed class ItemHit
+    {
+        internal UnityEngine.Object Source = null!;
+        internal Vector3 World;
+        internal float X;
+        internal float Y;
+        internal float WorldRadius;
+        internal string Color = "FFFFFF";
+        internal string Text = string.Empty;
+        internal GlowQuad? Glow;
+    }
+
+    private sealed class GlowQuad
+    {
+        internal GameObject Go = null!;
+        internal Light Light = null!;
+    }
+
     private static SenseConfig _cfg = null!;
     private static ManualLogSource _log = null!;
     private static DoubleTap _itemTap = null!;
@@ -35,6 +54,20 @@ internal static class SenseRuntime
 
     private static readonly List<Mark> ItemMarks = new();
     private static readonly List<Mark> ExfilMarks = new();
+    private static readonly List<ItemHit> Hits = new();
+    private static readonly List<ItemHit> Snapshot = new();
+
+    // Ambient highlight: a real point Light on each sensed object lights it up in the world. No icon/sprite
+    // and no glowing sphere — just illumination, like the reference mod's light.
+    private static readonly List<GlowQuad> _glows = new();
+    private const int MaxHalos = 64;
+    private const float GlowLightIntensity = 2.0f;
+    private const float GlowLightRange = 3.5f;
+
+    // Containers and corpses get their own fixed colours so they stand apart from priced items.
+    private const string ContainerColor = "5C2EFF";
+    private const string CorpseColor = "9FE7FF";
+    private const float GlowWorldRadius = 0.35f;
 
     private static GUIStyle? _style;
     private static int _styleFont = -1;
@@ -96,6 +129,9 @@ internal static class SenseRuntime
         _inRaid = false;
         ItemMarks.Clear();
         ExfilMarks.Clear();
+        Hits.Clear();
+        Snapshot.Clear();
+        ClearGlows();
     }
 
     private static void Sample()
@@ -133,8 +169,20 @@ internal static class SenseRuntime
         }
 
         float now = Time.time;
-        if (_cfg.ShowItems.Value && _itemTap.Poll())
+        // Only a fresh press while nothing is highlighted starts a new sense. While a highlight is active
+        // the set and its brightness stay locked for the whole duration — repeat taps do nothing.
+        if (_cfg.ShowItems.Value && _itemTap.Poll() && now >= _itemUntil)
         {
+            // Snapshot the loot around the player right now; this exact set stays lit for the duration.
+            try
+            {
+                CaptureSnapshot(me);
+            }
+            catch (Exception ex)
+            {
+                Warn("loot", ex);
+            }
+
             _itemUntil = now + _cfg.Duration.Value;
         }
 
@@ -143,8 +191,15 @@ internal static class SenseRuntime
             _exfilUntil = now + _cfg.Duration.Value;
         }
 
+        if (now >= _itemUntil)
+        {
+            Snapshot.Clear();
+            ClearGlows();
+        }
+
         ItemMarks.Clear();
         ExfilMarks.Clear();
+        Hits.Clear();
 
         Camera cam = Camera.main;
         if (cam == null)
@@ -154,13 +209,15 @@ internal static class SenseRuntime
 
         if (now < _itemUntil)
         {
+            BuildHitsFromSnapshot(cam);
+
             try
             {
-                CollectLoot(world, me, cam);
+                UpdateGlows(cam);
             }
             catch (Exception ex)
             {
-                Warn("loot", ex);
+                Warn("glow", ex);
             }
         }
 
@@ -175,83 +232,271 @@ internal static class SenseRuntime
                 Warn("exfil", ex);
             }
         }
+
+        LayoutItemMarks();
     }
 
-    private static void CollectLoot(GameWorld world, Player me, Camera cam)
+    // Overlap the player with physics colliders, like Amands: only real, physical world objects are
+    // sensed (logical items with no body never appear). Each collider is classified as corpse /
+    // container / loose item, then the resulting set and world positions are frozen for the duration.
+    private static void CaptureSnapshot(Player me)
     {
-        var loot = world.LootList;
-        if (loot == null)
+        Snapshot.Clear();
+        Vector3 origin = me.Position;
+        float radius = _cfg.Radius.Value;
+        var seen = new HashSet<int>();
+
+        try
+        {
+            int interactiveMask = LayerMask.GetMask("Interactive");
+            CollectInteractive(origin, radius, interactiveMask, seen, me);
+        }
+        catch (Exception ex)
+        {
+            Warn("scan-interactive", ex);
+        }
+
+        try
+        {
+            int deadbodyMask = LayerMask.GetMask("Deadbody");
+            CollectDeadbodies(origin, radius, deadbodyMask, seen);
+        }
+        catch (Exception ex)
+        {
+            Warn("scan-deadbody", ex);
+        }
+
+        BuildGlows();
+    }
+
+    private static void CollectInteractive(Vector3 origin, float radius, int mask, HashSet<int> seen, Player me)
+    {
+        if (mask == 0)
         {
             return;
         }
 
-        Vector3 origin = me.Position;
-        float radius = _cfg.Radius.Value;
-        float radiusSqr = radius * radius;
-        int count = loot.Count;
-
-        for (int i = 0; i < count; i++)
+        Il2CppReferenceArray<Collider> cols = Physics.OverlapSphere(origin, radius, mask, QueryTriggerInteraction.Collide);
+        if (cols == null)
         {
-            IKillable entry = loot[i];
-            if (entry == null || entry is Corpse)
+            return;
+        }
+
+        for (int i = 0; i < cols.Length && Snapshot.Count < 512; i++)
+        {
+            Collider col = cols[i];
+            if (col == null)
             {
                 continue;
             }
 
-            if (!(entry is LootItem lootItem))
+            GameObject go = col.gameObject;
+            if (go == null)
             {
                 continue;
             }
 
-            Item item = lootItem.Item;
-            if (item == null)
+            // Anchor the glow on the object's own bound, not an arbitrary offset above it.
+            Bounds bounds = col.bounds;
+            Vector3 pos = bounds.center;
+            float worldRadius = Mathf.Clamp(
+                Mathf.Max(Mathf.Max(bounds.extents.x, bounds.extents.z), bounds.extents.y),
+                GlowWorldRadius,
+                2.0f
+            );
+
+            // Climb to the owning component: a collider can sit on a child of the item/container/corpse.
+            Corpse corpse = go.GetComponentInParent<Corpse>();
+            if (corpse != null)
+            {
+                GameObject root = corpse.gameObject;
+                if (root != null && root.activeInHierarchy && seen.Add(root.GetInstanceID()))
+                {
+                    AddCorpse(root, pos, worldRadius);
+                }
+
+                continue;
+            }
+
+            LootableContainer container = go.GetComponentInParent<LootableContainer>();
+            if (container != null)
+            {
+                GameObject root = container.gameObject;
+                if (root != null && root.activeInHierarchy && seen.Add(root.GetInstanceID()))
+                {
+                    AddContainer(container, root, pos, worldRadius);
+                }
+
+                continue;
+            }
+
+            LootItem lootItem = go.GetComponentInParent<LootItem>();
+            if (lootItem != null)
+            {
+                GameObject root = lootItem.gameObject;
+                if (root != null && root.activeInHierarchy && seen.Add(root.GetInstanceID()))
+                {
+                    AddItem(lootItem, pos, worldRadius, me);
+                }
+            }
+        }
+    }
+
+    private static void CollectDeadbodies(Vector3 origin, float radius, int mask, HashSet<int> seen)
+    {
+        if (mask == 0)
+        {
+            return;
+        }
+
+        Il2CppReferenceArray<Collider> cols = Physics.OverlapSphere(origin, radius, mask, QueryTriggerInteraction.Collide);
+        if (cols == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < cols.Length && Snapshot.Count < 512; i++)
+        {
+            Collider col = cols[i];
+            if (col == null)
             {
                 continue;
             }
 
-            Vector3 pos;
+            Corpse corpse = col.GetComponentInParent<Corpse>();
+            if (corpse == null)
+            {
+                continue;
+            }
+
+            GameObject go = corpse.gameObject;
+            if (go == null || !go.activeInHierarchy)
+            {
+                continue;
+            }
+
+            if (!seen.Add(go.GetInstanceID()))
+            {
+                continue;
+            }
+
+            Bounds bounds = col.bounds;
+            Vector3 pos = bounds.center;
+            float worldRadius = Mathf.Clamp(
+                Mathf.Max(Mathf.Max(bounds.extents.x, bounds.extents.z), bounds.extents.y),
+                GlowWorldRadius,
+                2.0f
+            );
+            AddCorpse(go, pos, worldRadius);
+        }
+    }
+
+    private static void AddItem(LootItem lootItem, Vector3 pos, float worldRadius, Player me)
+    {
+        Item? item = lootItem.Item;
+        if (item == null)
+        {
+            return;
+        }
+
+        string templateId = item.TemplateId;
+        float price = PriceBook.UnitPrice(templateId) * (item.StackObjectsCount > 0 ? item.StackObjectsCount : 1);
+
+        bool quest = _cfg.HighlightQuests.Value && item.QuestItem;
+        bool wishlist = _cfg.HighlightWishlist.Value && IsWishlisted(me, item);
+        bool kappa = _cfg.HighlightKappa.Value && KappaBook.Contains(templateId);
+
+        Snapshot.Add(new ItemHit
+        {
+            Source = lootItem,
+            World = pos,
+            WorldRadius = worldRadius,
+            Color = ColorFor(price, quest, wishlist, kappa),
+            Text = ItemText(DisplayName(item, lootItem), price),
+        });
+    }
+
+    private static void AddContainer(LootableContainer container, GameObject go, Vector3 pos, float worldRadius)
+    {
+        Snapshot.Add(new ItemHit
+        {
+            Source = go,
+            World = pos,
+            WorldRadius = worldRadius,
+            Color = ContainerColor,
+            Text = ContainerName(container),
+        });
+    }
+
+    private static void AddCorpse(GameObject go, Vector3 pos, float worldRadius)
+    {
+        Snapshot.Add(new ItemHit
+        {
+            Source = go,
+            World = pos,
+            WorldRadius = worldRadius,
+            Color = CorpseColor,
+            Text = "尸体",
+        });
+    }
+
+    private static string ContainerName(LootableContainer container)
+    {
+        try
+        {
+            Item? root = container.ItemOwner?.RootItem;
+            if (root != null)
+            {
+                string name = Localize(root.Name) ?? string.Empty;
+                if (name.Length == 0)
+                {
+                    name = Localize(root.Template?.ShortNameLocalizationKey) ?? root.Name;
+                }
+
+                if (!string.IsNullOrEmpty(name))
+                {
+                    return name;
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to a generic label if the owner/item chain is not ready.
+        }
+
+        return "容器";
+    }
+
+    // Project the frozen snapshot to screen every frame so the labels track the world as the camera moves.
+    private static void BuildHitsFromSnapshot(Camera cam)
+    {
+        for (int i = 0; i < Snapshot.Count; i++)
+        {
+            ItemHit hit = Snapshot[i];
+            if (hit.Source == null)
+            {
+                continue;
+            }
+
+            Vector3 screen;
             try
             {
-                pos = lootItem.transform.position;
+                screen = cam.WorldToScreenPoint(hit.World);
             }
             catch
             {
                 continue;
             }
 
-            float dx = pos.x - origin.x;
-            float dy = pos.y - origin.y;
-            float dz = pos.z - origin.z;
-            float sqr = (dx * dx) + (dy * dy) + (dz * dz);
-            if (sqr > radiusSqr)
-            {
-                continue;
-            }
-
-            Vector3 screen = cam.WorldToScreenPoint(pos);
             if (screen.z <= 0f)
             {
                 continue;
             }
 
-            float distance = Mathf.Sqrt(sqr);
-            string templateId = item.TemplateId;
-            float price = PriceBook.UnitPrice(templateId) * (item.StackObjectsCount > 0 ? item.StackObjectsCount : 1);
+            hit.X = screen.x;
+            hit.Y = Screen.height - screen.y;
 
-            bool quest = _cfg.HighlightQuests.Value && item.QuestItem;
-            bool wishlist = _cfg.HighlightWishlist.Value && IsWishlisted(me, item);
-            bool kappa = _cfg.HighlightKappa.Value && KappaBook.Contains(templateId);
-
-            string name = DisplayName(item, lootItem);
-            string color = ColorFor(price, quest, wishlist, kappa);
-            string text = ItemText(name, price, distance, quest, wishlist, kappa);
-
-            ItemMarks.Add(new Mark
-            {
-                X = screen.x,
-                Y = Screen.height - screen.y,
-                Markup = $"<color=#{color}>{text}</color>",
-            });
+            Hits.Add(hit);
         }
     }
 
@@ -325,6 +570,202 @@ internal static class SenseRuntime
         }
     }
 
+    // Labels are pushed apart so they never stack.
+    private static void LayoutItemMarks()
+    {
+        if (Hits.Count == 0)
+        {
+            return;
+        }
+
+        var ordered = new List<ItemHit>(Hits);
+        ordered.Sort((a, b) =>
+        {
+            int byY = a.Y.CompareTo(b.Y);
+            return byY != 0 ? byY : a.X.CompareTo(b.X);
+        });
+
+        float lineHeight = _cfg.FontSize.Value + 4f;
+        var occupied = new List<(float X0, float Y0, float X1, float Y1)>();
+
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            ItemHit hit = ordered[i];
+            float halfWidth = EstimateHalfWidth(hit.Text);
+            float left = hit.X - halfWidth;
+            float right = hit.X + halfWidth;
+            float top = hit.Y - (lineHeight * 0.5f);
+
+            for (int guard = 0; guard < 512; guard++)
+            {
+                bool moved = false;
+                for (int j = 0; j < occupied.Count; j++)
+                {
+                    var r = occupied[j];
+                    if (right > r.X0 && left < r.X1 && (top + lineHeight) > r.Y0 && top < r.Y1)
+                    {
+                        top = r.Y1 + 1f;
+                        moved = true;
+                    }
+                }
+
+                if (!moved)
+                {
+                    break;
+                }
+            }
+
+            occupied.Add((left, top, right, top + lineHeight));
+            ItemMarks.Add(new Mark
+            {
+                X = hit.X,
+                Y = top + (lineHeight * 0.5f),
+                Markup = $"<color=#{hit.Color}>{hit.Text}</color>",
+            });
+        }
+    }
+
+    private static float EstimateHalfWidth(string text)
+    {
+        float perGlyph = _cfg.FontSize.Value * 0.6f;
+        float width = (text.Length * perGlyph) + 18f;
+        return Mathf.Max(width * 0.5f, 36f);
+    }
+
+    private static Color HexToColor(string hex)
+    {
+        if (string.IsNullOrEmpty(hex) || hex.Length < 6)
+        {
+            return Color.white;
+        }
+
+        return new Color(HexByte(hex, 0), HexByte(hex, 2), HexByte(hex, 4), 1f);
+    }
+
+    private static float HexByte(string hex, int index)
+    {
+        return ((HexVal(hex[index]) * 16) + HexVal(hex[index + 1])) / 255f;
+    }
+
+    private static int HexVal(char c)
+    {
+        if (c >= '0' && c <= '9')
+        {
+            return c - '0';
+        }
+
+        if (c >= 'a' && c <= 'f')
+        {
+            return c - 'a' + 10;
+        }
+
+        if (c >= 'A' && c <= 'F')
+        {
+            return c - 'A' + 10;
+        }
+
+        return 0;
+    }
+
+    // ---- Ambient highlight: a point Light is attached to each sensed object and simply lights it up. ----
+
+    private static GlowQuad? CreateGlow(Color color)
+    {
+        try
+        {
+            GameObject go = new GameObject("ItemSenseGlow");
+            go.hideFlags = HideFlags.HideAndDontSave;
+            Light light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(color.r, color.g, color.b, 1f);
+            light.range = GlowLightRange;
+            light.intensity = 0f;
+            light.shadows = LightShadows.None;
+            light.renderMode = LightRenderMode.ForcePixel;
+            light.enabled = false;
+            return new GlowQuad { Go = go, Light = light };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // Build one light per frozen snapshot entry (capped). Called once per capture.
+    private static void BuildGlows()
+    {
+        ClearGlows();
+        int count = Math.Min(Snapshot.Count, MaxHalos);
+        for (int i = 0; i < count; i++)
+        {
+            GlowQuad? glow = CreateGlow(HexToColor(Snapshot[i].Color));
+            if (glow == null)
+            {
+                continue;
+            }
+
+            Snapshot[i].Glow = glow;
+            _glows.Add(glow);
+        }
+    }
+
+    private static void ClearGlows()
+    {
+        for (int i = 0; i < _glows.Count; i++)
+        {
+            GlowQuad glow = _glows[i];
+            if (glow.Go != null)
+            {
+                UnityEngine.Object.Destroy(glow.Go);
+            }
+        }
+
+        _glows.Clear();
+    }
+
+    // Keep each light on its object's frozen world point at constant brightness for the whole duration:
+    // no fade, no per-press re-highlight. Off-screen lights are disabled to stay cheap.
+    private static void UpdateGlows(Camera cam)
+    {
+        if (_glows.Count == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < Snapshot.Count; i++)
+        {
+            ItemHit hit = Snapshot[i];
+            GlowQuad? glow = hit.Glow;
+            if (glow == null)
+            {
+                continue;
+            }
+
+            Vector3 screen;
+            try
+            {
+                screen = cam.WorldToScreenPoint(hit.World);
+            }
+            catch
+            {
+                glow.Go.SetActive(false);
+                continue;
+            }
+
+            if (screen.z <= 0f)
+            {
+                glow.Go.SetActive(false);
+                continue;
+            }
+
+            glow.Go.SetActive(true);
+            glow.Go.transform.position = hit.World;
+            glow.Light.enabled = true;
+            glow.Light.intensity = GlowLightIntensity;
+            glow.Light.range = GlowLightRange;
+        }
+    }
+
     private static void Render()
     {
         if (!_inRaid || !Singleton<GameWorld>.Instantiated)
@@ -338,6 +779,7 @@ internal static class SenseRuntime
         }
 
         GUIStyle style = EnsureStyle();
+
         for (int i = 0; i < ExfilMarks.Count; i++)
         {
             Mark mark = ExfilMarks[i];
@@ -414,26 +856,36 @@ internal static class SenseRuntime
         return "FFFFFF";
     }
 
-    private static string ItemText(string name, float price, float distance, bool quest, bool wishlist, bool kappa)
+    private static string ItemText(string name, float price)
     {
-        string tag = kappa ? "[K] " : quest ? "[Q] " : wishlist ? "[W] " : string.Empty;
-        if (price > 0f)
-        {
-            return $"{tag}{name}  {distance:0}m  {Money.Format(price)}";
-        }
-
-        return $"{tag}{name}  {distance:0}m";
+        return price > 0f ? $"{name}  {Money.Format(price)}" : name;
     }
 
     private static string DisplayName(Item item, LootItem lootItem)
     {
-        ItemTemplate? template = item.Template;
-        string? name = Localize(template?.ShortNameLocalizationKey);
-        name ??= Localize(template?.NameLocalizationKey);
-        name ??= Localize(item.ShortName);
-        name ??= Localize(item.Name);
-        name ??= string.IsNullOrEmpty(lootItem.Name) ? null : lootItem.Name;
-        return string.IsNullOrEmpty(name) ? "?" : name!;
+        // Match Amands: full localized name, but fall back to the short name when it is long.
+        string name = Localize(item.Name) ?? string.Empty;
+        if (name.Length > 16)
+        {
+            string shortName = Localize(item.ShortName) ?? string.Empty;
+            if (shortName.Length > 0)
+            {
+                name = shortName;
+            }
+        }
+
+        if (name.Length == 0)
+        {
+            ItemTemplate? template = item.Template;
+            name = Localize(template?.ShortNameLocalizationKey) ?? Localize(template?.NameLocalizationKey) ?? string.Empty;
+        }
+
+        if (name.Length == 0)
+        {
+            name = Localize(lootItem.Name) ?? lootItem.Name;
+        }
+
+        return string.IsNullOrEmpty(name) ? "?" : name;
     }
 
     // Resolve a locale key to the current language; null when nothing usable comes back.

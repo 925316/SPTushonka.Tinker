@@ -68,9 +68,13 @@ namespace EFT.InventoryLogic
 
         public EFT.MongoID TemplateId { get; set; }
 
+        public string StringTemplateId { get; }
+
         public ItemTemplate Template { get; }
 
         public int StackObjectsCount { get; set; }
+
+        public float Weight { get; }
 
         public EItemPinLockState PinLockState { get; set; }
 
@@ -95,6 +99,12 @@ namespace EFT.InventoryLogic
         public string NameLocalizationKey { get; }
 
         public string ShortNameLocalizationKey { get; }
+
+        public string StringId { get; }
+
+        public EFT.MongoID _id { get; }
+
+        public ItemTemplate Parent { get; }
     }
 
     public class CompoundItem : Item

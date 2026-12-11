@@ -1,4 +1,5 @@
 using Il2CppInterop.Runtime.InteropTypes;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace UnityEngine
 {
@@ -55,6 +56,13 @@ namespace UnityEngine
     public class Object : Il2CppObjectBase
     {
         public string name { get; set; }
+
+        public HideFlags hideFlags { get; set; }
+
+        public int GetInstanceID()
+        {
+            return 0;
+        }
 
         public static bool operator ==(Object x, Object y)
         {
@@ -117,6 +125,16 @@ namespace UnityEngine
             return default!;
         }
 
+        public T GetComponentInParent<T>()
+        {
+            return default!;
+        }
+
+        public T GetComponentInParent<T>(bool includeInactive)
+        {
+            return default!;
+        }
+
         public T GetComponentInChildren<T>(bool includeInactive) where T : Object
         {
             return null!;
@@ -131,6 +149,7 @@ namespace UnityEngine
 
     public class Behaviour : Component
     {
+        public bool enabled { get; set; }
     }
 
     public class MonoBehaviour : Behaviour
@@ -164,6 +183,16 @@ namespace UnityEngine
             return default!;
         }
 
+        public T GetComponentInParent<T>()
+        {
+            return default!;
+        }
+
+        public T GetComponentInParent<T>(bool includeInactive)
+        {
+            return default!;
+        }
+
         public void SetActive(bool value)
         {
         }
@@ -178,6 +207,12 @@ namespace UnityEngine
         public Vector3 position { get; set; }
 
         public Vector3 localPosition { get; set; }
+
+        public Vector3 localScale { get; set; }
+
+        public Quaternion rotation { get; set; }
+
+        public Quaternion localRotation { get; set; }
 
         public Transform Find(string n)
         {
@@ -208,6 +243,115 @@ namespace UnityEngine
 
     public class Sprite : Object
     {
+        /// <summary>Real: Sprite.Create(Texture2D, Rect, Vector2), pixelsPerUnit defaults to 100.</summary>
+        public static Sprite Create(Texture2D texture, Rect rect, Vector2 pivot)
+        {
+            return null!;
+        }
+    }
+
+    /// <summary>Real struct in UnityEngine.CoreModule; only GetMask is used (layer-name -> mask).</summary>
+    public struct LayerMask
+    {
+        public static int GetMask(params string[] layerNames)
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>Real struct in UnityEngine.CoreModule; only center/extents are read (collider anchor).</summary>
+    public struct Bounds
+    {
+        public Vector3 center { get; set; }
+
+        public Vector3 size { get; set; }
+
+        public Vector3 extents { get; set; }
+    }
+
+    /// <summary>Real enum; values baked into call sites.</summary>
+    public enum HideFlags
+    {
+        None = 0,
+        HideInHierarchy = 1,
+        HideInInspector = 2,
+        DontSaveInEditor = 4,
+        NotEditable = 8,
+        DontSaveInBuild = 16,
+        DontUnloadUnusedAsset = 32,
+        DontSave = 52,
+        HideAndDontSave = 61,
+    }
+
+    /// <summary>Real type in UnityEngine.CoreModule; only the members the glow quad binds are declared.</summary>
+    public class Mesh : Object
+    {
+        public Mesh()
+        {
+        }
+
+        public Il2CppStructArray<Vector3> vertices { get; set; }
+
+        public Il2CppStructArray<Vector2> uv { get; set; }
+
+        public Il2CppStructArray<int> triangles { get; set; }
+
+        public void RecalculateBounds()
+        {
+        }
+    }
+
+    public class MeshFilter : Component
+    {
+        public Mesh sharedMesh { get; set; }
+    }
+
+    /// <summary>Introduces a mesh quad instead of a SpriteRenderer, which is what actually renders in 5.0.</summary>
+    public class MeshRenderer : Renderer
+    {
+    }
+
+    public class Shader : Object
+    {
+        public static Shader Find(string name)
+        {
+            return null!;
+        }
+    }
+
+    public class Material : Object
+    {
+        public Material(Shader shader)
+        {
+        }
+
+        public Texture mainTexture { get; set; }
+
+        public Color color { get; set; }
+
+        public void EnableKeyword(string keyword)
+        {
+        }
+
+        public void SetFloat(string name, float value)
+        {
+        }
+
+        public void SetColor(string name, Color value)
+        {
+        }
+    }
+}
+
+namespace UnityEngine.Rendering
+{
+    /// <summary>Real enum in UnityEngine.CoreModule; values baked into call sites.</summary>
+    public enum ShadowCastingMode
+    {
+        Off = 0,
+        On = 1,
+        TwoSided = 2,
+        ShadowsOnly = 3,
     }
 }
 

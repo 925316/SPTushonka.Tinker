@@ -31,6 +31,9 @@
         <ProjectReference Include="..\stub\unity.core\UnityCoreStub.csproj">
             <Private>false</Private>
         </ProjectReference>
+        <ProjectReference Include="..\stub\unity.physics\UnityPhysicsStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
         <!-- Listed only to stop these transitively-referenced stubs (via Assembly-CSharp) from being
              copied into the plugin folder: a stub next to the plugin would shadow the real module. -->
         <ProjectReference Include="..\stub\unity.ui\UnityUiStub.csproj">
