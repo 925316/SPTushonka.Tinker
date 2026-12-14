@@ -114,10 +114,9 @@ public partial class Refresher
     private void ValidateQuestPresetMapping()
     {
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        var presets = modHelper.GetJsonDataFromFile<Dictionary<string, List<Item>>>(pathToMod, "db/weaponPresets.json");
+        var presets = ReadPresetFile<Dictionary<string, List<Item>>>(pathToMod, "db/gunsmithPresets.json");
         if (presets is null)
         {
-            logger.Warning("[PresetTrader]: db/weaponPresets.json not found or empty, skipping quest mapping check");
             return;
         }
 

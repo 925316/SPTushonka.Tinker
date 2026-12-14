@@ -113,20 +113,21 @@ public partial class Refresher
             _buildRootIds.Clear();
             _buildSignatures.Clear();
 
+            var entryCount = PopulatePresets(traderData, "db/entryPresets.json");
             var buildCount = RefreshCore(traderId);
-            var gearCount = PopulatePresets(traderData, "db/gearPresets.json");
-            var armorCount = PopulatePresets(traderData, "db/armorPresets.json");
-            var topTierCount = _builtInWeaponPresetsEnabled
-                ? PopulateWeaponPresets(traderData, "db/topTierPresets.json")
+            var equipmentCount = PopulatePresets(traderData, "db/equipmentPresets.json");
+            var consumableCount = PopulatePresets(traderData, "db/consumablePresets.json");
+            var weaponCount = _builtInWeaponPresetsEnabled
+                ? PopulateWeaponPresets(traderData, "db/weaponPresets.json")
                 : 0;
 
             var rotationNote =
-                $"Rotation: builds (player builds, gear, armor; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
+                $"Entry presets on every round. Rotation: builds (player builds, equipment, consumables; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
                 + $"key packs {(_keyPacksEnabled ? "enabled" : "disabled")}; "
                 + $"gunsmith round {(_gunsmithPresetsEnabled ? "enabled" : "disabled")} (db/config.jsonc).";
 
             logger.Success(
-                $"[PresetTrader]: Loaded {buildCount} weapon build(s), {gearCount} gear preset(s), {armorCount} armor preset(s) and {topTierCount} top-tier weapon preset(s) to trader {traderId}. {rotationNote}");
+                $"[PresetTrader]: Loaded {entryCount} entry preset(s), {buildCount} weapon build(s), {equipmentCount} equipment preset(s), {consumableCount} consumable preset(s) and {weaponCount} weapon preset(s) to trader {traderId}. {rotationNote}");
         }
 
         StartWatchingPresets();
@@ -143,13 +144,24 @@ public partial class Refresher
         lock (_assortGate)
         {
             var questSet = GetActiveQuestPresetSet(sessionId);
+            var previousState = _rotationState;
+            var nextState = NextRotationState(previousState, questSet);
+            var snapshot = TakeSnapshot(traderData);
 
-            _rotationState = NextRotationState(_rotationState, questSet);
+            try
+            {
+                _rotationState = nextState;
+                ClearAssort(traderData);
+                ResetAssortTracking();
 
-            ClearAssort(traderData);
-            ResetAssortTracking();
-
-            PopulateRound(traderId, traderData, questSet);
+                PopulateRound(traderId, traderData, questSet);
+            }
+            catch (Exception ex)
+            {
+                _rotationState = previousState;
+                RestoreAssort(traderData, snapshot);
+                logger.Error($"[PresetTrader]: Failed to rotate to round {nextState}, kept the previous assorts: {ex}");
+            }
         }
     }
 
@@ -188,15 +200,17 @@ public partial class Refresher
             _rotationState = RotationBuilds;
         }
 
+        PopulatePresets(traderData, "db/entryPresets.json");
+
         switch (_rotationState)
         {
             case RotationBuilds:
                 RefreshCore(traderId);
-                PopulatePresets(traderData, "db/gearPresets.json");
-                PopulatePresets(traderData, "db/armorPresets.json");
+                PopulatePresets(traderData, "db/equipmentPresets.json");
+                PopulatePresets(traderData, "db/consumablePresets.json");
                 if (_builtInWeaponPresetsEnabled)
                 {
-                    PopulateWeaponPresets(traderData, "db/topTierPresets.json");
+                    PopulateWeaponPresets(traderData, "db/weaponPresets.json");
                 }
 
                 break;
@@ -204,7 +218,7 @@ public partial class Refresher
                 PopulateKeyPacks(traderData, "db/keyPresets.json");
                 break;
             case RotationGunsmith:
-                PopulateWeaponPresets(traderData, "db/weaponPresets.json", questSet);
+                PopulateWeaponPresets(traderData, "db/gunsmithPresets.json", questSet);
                 break;
         }
     }

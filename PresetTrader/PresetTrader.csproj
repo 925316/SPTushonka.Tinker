@@ -19,16 +19,22 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Update="db\armorPresets.json">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
         <None Update="db\base.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
         <None Update="db\config.jsonc">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="db\gearPresets.json">
+        <None Update="db\consumablePresets.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="db\entryPresets.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="db\equipmentPresets.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="db\gunsmithPresets.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
         <None Update="db\headshot.jpg">
@@ -38,9 +44,6 @@
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
         <None Update="db\keyPresets.json">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
-        <None Update="db\topTierPresets.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
         <None Update="db\weaponPresets.json">

@@ -35,14 +35,13 @@ public partial class Refresher
     private int PopulateKeyPacks(Trader traderData, string relativePath)
     {
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        var presets = modHelper.GetJsonDataFromFile<Dictionary<string, List<Item>>>(pathToMod, relativePath);
+        var presets = ReadPresetFile<Dictionary<string, List<Item>>>(pathToMod, relativePath);
 
         _keyPackByRootId.Clear();
         _attachedKeyIds.Clear();
 
         if (presets is null)
         {
-            logger.Warning($"[PresetTrader]: {relativePath} not found or empty, skipping key packs");
             return 0;
         }
 
@@ -93,9 +92,12 @@ public partial class Refresher
                         break;
                     }
 
-                    var slotDeclared = rootProps?.Slots?.Any(slot => slot.Name == child.SlotId) == true
-                        || rootProps?.Cartridges?.Any(slot => slot.Name == child.SlotId) == true
-                        || rootProps?.Grids?.Any(grid => grid.Name == child.SlotId) == true;
+                    var slotDeclared = rootProps?.Slots?.Any(slot =>
+                            string.Equals(slot.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true
+                        || rootProps?.Cartridges?.Any(slot =>
+                            string.Equals(slot.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true
+                        || rootProps?.Grids?.Any(grid =>
+                            string.Equals(grid.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true;
                     if (!slotDeclared)
                     {
                         invalidReason =

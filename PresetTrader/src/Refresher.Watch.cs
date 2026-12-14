@@ -32,11 +32,11 @@ public partial class Refresher
 
     private static readonly (string RelativePath, PresetFileShape Shape, int Round)[] WatchedPresets =
     [
-        ("db/gearPresets.json", PresetFileShape.MatchedSetList, RotationBuilds),
-        ("db/armorPresets.json", PresetFileShape.MatchedSetList, RotationBuilds),
+        ("db/equipmentPresets.json", PresetFileShape.PresetSetList, RotationBuilds),
+        ("db/consumablePresets.json", PresetFileShape.PresetSetList, RotationBuilds),
         ("db/keyPresets.json", PresetFileShape.NamedItemList, RotationKeyPacks),
-        ("db/weaponPresets.json", PresetFileShape.NamedItemList, RotationGunsmith),
-        ("db/topTierPresets.json", PresetFileShape.NamedItemList, RotationBuilds)
+        ("db/gunsmithPresets.json", PresetFileShape.NamedItemList, RotationGunsmith),
+        ("db/weaponPresets.json", PresetFileShape.NamedItemList, RotationBuilds)
     ];
 
     private FileSystemWatcher? _presetWatcher;
@@ -162,13 +162,13 @@ public partial class Refresher
         }
 
         if (!_gunsmithPresetsEnabled
-            && string.Equals(fileName, "weaponPresets.json", StringComparison.OrdinalIgnoreCase))
+            && string.Equals(fileName, "gunsmithPresets.json", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
         if (!_builtInWeaponPresetsEnabled
-            && string.Equals(fileName, "topTierPresets.json", StringComparison.OrdinalIgnoreCase))
+            && string.Equals(fileName, "weaponPresets.json", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
@@ -212,9 +212,9 @@ public partial class Refresher
             {
                 var raw = File.ReadAllText(Path.Combine(pathToMod, relativePath));
 
-                if (shape == PresetFileShape.MatchedSetList)
+                if (shape == PresetFileShape.PresetSetList)
                 {
-                    jsonUtil.Deserialize<List<MatchedSet>>(raw);
+                    jsonUtil.Deserialize<List<PresetSet>>(raw);
                 }
                 else
                 {
@@ -257,6 +257,12 @@ public partial class Refresher
             return -1;
         }
 
+        // entryPresets.json is sold on every round, so an edit must keep the current round.
+        if (string.Equals(changedFile, "entryPresets.json", StringComparison.OrdinalIgnoreCase))
+        {
+            return -1;
+        }
+
         foreach (var (relativePath, _, round) in WatchedPresets)
         {
             if (!string.Equals(Path.GetFileName(relativePath), changedFile, StringComparison.OrdinalIgnoreCase))
@@ -270,16 +276,21 @@ public partial class Refresher
         return -1;
     }
 
-    // Returns true when the round was rebuilt, false when it was rolled back.
-    private bool TryRebuildRound(MongoId traderId, Trader traderData, int round, HashSet<string>? questSet)
+    private AssortSnapshot TakeSnapshot(Trader traderData)
     {
-        var snapshot = new AssortSnapshot(
+        return new AssortSnapshot(
             [.. traderData.Assort.Items],
             new Dictionary<MongoId, List<List<BarterScheme>>>(traderData.Assort.BarterScheme),
             new Dictionary<MongoId, int>(traderData.Assort.LoyalLevelItems),
             new Dictionary<MongoId, MongoId>(_buildRootIds),
             new Dictionary<MongoId, string>(_buildSignatures),
             new Dictionary<MongoId, List<Item>>(_keyPackByRootId));
+    }
+
+    // Returns true when the round was rebuilt, false when it was rolled back.
+    private bool TryRebuildRound(MongoId traderId, Trader traderData, int round, HashSet<string>? questSet)
+    {
+        var snapshot = TakeSnapshot(traderData);
 
         try
         {
@@ -368,7 +379,7 @@ public partial class Refresher
 
     private enum PresetFileShape
     {
-        MatchedSetList,
+        PresetSetList,
         NamedItemList
     }
 

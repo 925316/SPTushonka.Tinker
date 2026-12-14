@@ -25,14 +25,32 @@ using Path = System.IO.Path;
 namespace PresetTrader;
 public partial class Refresher
 {
+    private T? ReadPresetFile<T>(string pathToMod, string relativePath)
+    {
+        if (!File.Exists(Path.Combine(pathToMod, relativePath)))
+        {
+            logger.Warning($"[PresetTrader]: {relativePath} not found, skipping");
+            return default;
+        }
+
+        try
+        {
+            return modHelper.GetJsonDataFromFile<T>(pathToMod, relativePath);
+        }
+        catch (JsonException ex)
+        {
+            logger.Error($"[PresetTrader]: {relativePath} is not valid JSON, skipping ({ex.Message})");
+            return default;
+        }
+    }
+
     private int PopulatePresets(Trader traderData, string relativePath)
     {
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        var sets = modHelper.GetJsonDataFromFile<List<MatchedSet>>(pathToMod, relativePath);
+        var sets = ReadPresetFile<List<PresetSet>>(pathToMod, relativePath);
 
         if (sets is null)
         {
-            logger.Warning($"[PresetTrader]: {relativePath} not found or empty, skipping presets");
             return 0;
         }
 
@@ -81,7 +99,13 @@ public partial class Refresher
                                 break;
                             }
 
-                            if (rootTemplate.Properties?.Slots?.Any(slot => slot.Name == att.Slot) != true)
+                            var slotDeclared = rootTemplate.Properties?.Slots?.Any(slot =>
+                                    string.Equals(slot.Name, att.Slot, StringComparison.OrdinalIgnoreCase)) == true
+                                || rootTemplate.Properties?.Cartridges?.Any(slot =>
+                                    string.Equals(slot.Name, att.Slot, StringComparison.OrdinalIgnoreCase)) == true
+                                || rootTemplate.Properties?.Grids?.Any(grid =>
+                                    string.Equals(grid.Name, att.Slot, StringComparison.OrdinalIgnoreCase)) == true;
+                            if (!slotDeclared)
                             {
                                 invalidAttachmentReason = $"slot '{att.Slot}' is not declared on root template '{set.RootTpl}'";
                                 break;
@@ -143,7 +167,7 @@ public partial class Refresher
                         }
                     }
 
-                    var price = (int)items.Select(x => x.Template).Sum(itemHelper.GetItemMaxPrice);
+                    var price = set.PriceOverride ?? (int)items.Select(x => x.Template).Sum(itemHelper.GetItemMaxPrice);
 
                     if (price <= 0)
                     {
@@ -183,11 +207,10 @@ public partial class Refresher
     private int PopulateWeaponPresets(Trader traderData, string relativePath, HashSet<string>? onlyNames = null)
     {
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        var presets = modHelper.GetJsonDataFromFile<Dictionary<string, List<Item>>>(pathToMod, relativePath);
+        var presets = ReadPresetFile<Dictionary<string, List<Item>>>(pathToMod, relativePath);
 
         if (presets is null)
         {
-            logger.Warning($"[PresetTrader]: {relativePath} not found or empty, skipping weapon presets");
             return 0;
         }
 
@@ -243,9 +266,12 @@ public partial class Refresher
                     }
 
                     var parentProps = itemHelper.GetItem(parent.Template).Value?.Properties;
-                    var slotDeclared = parentProps?.Slots?.Any(slot => slot.Name == child.SlotId) == true
-                        || parentProps?.Cartridges?.Any(slot => slot.Name == child.SlotId) == true
-                        || parentProps?.Grids?.Any(grid => grid.Name == child.SlotId) == true;
+                    var slotDeclared = parentProps?.Slots?.Any(slot =>
+                            string.Equals(slot.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true
+                        || parentProps?.Cartridges?.Any(slot =>
+                            string.Equals(slot.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true
+                        || parentProps?.Grids?.Any(grid =>
+                            string.Equals(grid.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true;
                     if (!slotDeclared)
                     {
                         invalidReason = $"slot '{child.SlotId}' is not declared on parent template '{parent.Template}'";

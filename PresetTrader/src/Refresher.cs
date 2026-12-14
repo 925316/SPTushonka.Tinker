@@ -62,7 +62,7 @@ public partial class Refresher(
     // Key pack contents attached to the live assort for one BuyItem call.
     private readonly Dictionary<MongoId, List<MongoId>> _attachedKeyIds = new();
 
-    // Bound from db/config.jsonc (BuiltInWeaponPresets.Enabled); when false, topTierPresets.json is not sold on the builds round.
+    // Bound from db/config.jsonc (BuiltInWeaponPresets.Enabled); when false, weaponPresets.json is not sold on the builds round.
     private bool _builtInWeaponPresetsEnabled = false;
 
     // Bound from db/config.jsonc; a disabled round is skipped by the rotation entirely.
