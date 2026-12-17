@@ -32,6 +32,7 @@ public partial class Refresher
 
     private static readonly (string RelativePath, PresetFileShape Shape, int Round)[] WatchedPresets =
     [
+        ("db/entryPresets.json", PresetFileShape.PresetSetList, RotationBuilds),
         ("db/equipmentPresets.json", PresetFileShape.PresetSetList, RotationBuilds),
         ("db/consumablePresets.json", PresetFileShape.PresetSetList, RotationBuilds),
         ("db/keyPresets.json", PresetFileShape.NamedItemList, RotationKeyPacks),
@@ -253,12 +254,6 @@ public partial class Refresher
     private int ResolveRoundForEdit(string? changedFile, HashSet<string>? questSet)
     {
         if (string.IsNullOrEmpty(changedFile))
-        {
-            return -1;
-        }
-
-        // entryPresets.json is sold on every round, so an edit must keep the current round.
-        if (string.Equals(changedFile, "entryPresets.json", StringComparison.OrdinalIgnoreCase))
         {
             return -1;
         }

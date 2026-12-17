@@ -122,7 +122,7 @@ public partial class Refresher
                 : 0;
 
             var rotationNote =
-                $"Entry presets on every round. Rotation: builds (player builds, equipment, consumables; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
+                $"Entry presets on the builds round. Rotation: builds (player builds, equipment, consumables; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
                 + $"key packs {(_keyPacksEnabled ? "enabled" : "disabled")}; "
                 + $"gunsmith round {(_gunsmithPresetsEnabled ? "enabled" : "disabled")} (db/config.jsonc).";
 
@@ -200,11 +200,10 @@ public partial class Refresher
             _rotationState = RotationBuilds;
         }
 
-        PopulatePresets(traderData, "db/entryPresets.json");
-
         switch (_rotationState)
         {
             case RotationBuilds:
+                PopulatePresets(traderData, "db/entryPresets.json");
                 RefreshCore(traderId);
                 PopulatePresets(traderData, "db/equipmentPresets.json");
                 PopulatePresets(traderData, "db/consumablePresets.json");
