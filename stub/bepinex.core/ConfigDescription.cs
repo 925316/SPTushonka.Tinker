@@ -1,23 +1,24 @@
-namespace BepInEx.Configuration;
+﻿namespace BepInEx.Configuration;
 
 /// <summary>
 /// Only here so the plugin can pass a range to ConfigFile.Bind: the configuration manager
 /// renders a slider for a float entry only when its description carries an AcceptableValueRange.
 /// </summary>
-public class ConfigDescription
+public partial class ConfigDescription
 {
     public ConfigDescription(string description, AcceptableValueBase acceptableValues = null!, params object[] tags)
     {
     }
 }
 
-public abstract class AcceptableValueBase
+public abstract partial class AcceptableValueBase
 {
 }
 
-public class AcceptableValueRange<T> : AcceptableValueBase
+public partial class AcceptableValueRange<T> : AcceptableValueBase
 {
     public AcceptableValueRange(T minValue, T maxValue)
     {
     }
 }
+

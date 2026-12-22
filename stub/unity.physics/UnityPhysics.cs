@@ -1,4 +1,4 @@
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
+﻿using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace UnityEngine
 {
@@ -11,13 +11,13 @@ namespace UnityEngine
     }
 
     /// <summary>Real type in UnityEngine.PhysicsModule; only the members the scan touches.</summary>
-    public class Collider : Component
+    public partial class Collider : Component
     {
         public Bounds bounds { get; }
     }
 
     /// <summary>Real type in UnityEngine.PhysicsModule; static overlap queries only.</summary>
-    public class Physics
+    public partial class Physics
     {
         public static Il2CppReferenceArray<Collider> OverlapSphere(
             Vector3 position,
@@ -35,3 +35,4 @@ namespace UnityEngine
         }
     }
 }
+

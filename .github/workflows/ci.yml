@@ -36,7 +36,8 @@ jobs:
               'Assembly-CSharp.dll', 'BepInEx.Core.dll', 'BepInEx.Unity.IL2CPP.dll', 'Comfort.dll',
               '0Harmony.dll', 'Il2CppInterop.Runtime.dll', 'Il2Cppmscorlib.dll',
               'Unity.TextMeshPro.dll', 'UnityEngine.CoreModule.dll',
-              'UnityEngine.InputLegacyModule.dll', 'UnityEngine.UI.dll') }
+              'UnityEngine.InputLegacyModule.dll', 'UnityEngine.UI.dll',
+              'UnityEngine.AudioModule.dll', 'CoreServices.dll', 'Diz.Binding.dll') }
           if ($leaked) {
             $leaked | ForEach-Object { Write-Host "::error::stub leaked into output: $($_.FullName)" }
             exit 1

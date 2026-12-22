@@ -1,4 +1,4 @@
-using Il2CppInterop.Runtime.InteropTypes;
+﻿using Il2CppInterop.Runtime.InteropTypes;
 
 namespace EFT.Quests
 {
@@ -29,7 +29,7 @@ namespace EFT.Quests
         AutoStart = 10,
     }
 
-    public class Condition : Il2CppObjectBase
+    public partial class Condition : Il2CppObjectBase
     {
         public EFT.MongoID id { get; set; }
 
@@ -38,12 +38,12 @@ namespace EFT.Quests
         public ECompareMethod compareMethod { get; set; }
     }
 
-    public class ConditionOneTarget : Condition
+    public partial class ConditionOneTarget : Condition
     {
         public string target { get; set; }
     }
 
-    public class ConditionProgressChecker : Il2CppObjectBase
+    public partial class ConditionProgressChecker : Il2CppObjectBase
     {
         public double CurrentValue { get; }
 
@@ -57,7 +57,7 @@ namespace EFT.Quests
         }
     }
 
-    public class Conditional<T> where T : Conditional<T>
+    public partial class Conditional<T> where T : Conditional<T>
     {
         public string Id { get; set; }
 
@@ -75,13 +75,13 @@ namespace EFT.Quests
         public Il2CppSystem.Collections.Generic.Dictionary<Condition, ConditionProgressChecker> ProgressCheckers { get; set; }
     }
 
-    public class ConditionalController<T>
+    public partial class ConditionalController<T>
     {
         public ConditionsConnectorsManager<T> ConditionsConnectorsManager { get; set; }
     }
 
     /// <summary>Abstract in the real assembly; the property returns the concrete override.</summary>
-    public class ConditionsConnectorsManager<T>
+    public partial class ConditionsConnectorsManager<T>
     {
         public void SetConditionCurrentValue(
             EFT.Profile profile,
@@ -93,11 +93,11 @@ namespace EFT.Quests
         }
     }
 
-    public class Quest : Conditional<Quest>
+    public partial class Quest : Conditional<Quest>
     {
     }
 
-    public class QuestController : ConditionalController<Quest>
+    public partial class QuestController : ConditionalController<Quest>
     {
         public void CompleteConditionGeneric(Quest quest, Condition condition)
         {
@@ -111,8 +111,9 @@ namespace EFT.Quests
 
 namespace EFT.InventoryLogic
 {
-    public class ItemController
+    public partial class ItemController : Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase
     {
         public EFT.InventoryLogic.Item RootItem { get; }
     }
 }
+

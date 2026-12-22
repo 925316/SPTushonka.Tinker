@@ -1,7 +1,7 @@
-namespace TMPro
+﻿namespace TMPro
 {
     /// <summary>Derives from Graphic in the real assembly, so color is set through Graphic.</summary>
-    public class TMP_Text : UnityEngine.UI.Graphic
+    public partial class TMP_Text : UnityEngine.UI.Graphic
     {
         public string text { get; set; }
 
@@ -10,11 +10,12 @@ namespace TMPro
         public TextAlignmentOptions alignment { get; set; }
     }
 
-    public class TextMeshProUGUI : TMP_Text
+    public partial class TextMeshProUGUI : TMP_Text
     {
     }
 
-    public class TMP_InputField : UnityEngine.UI.Selectable
+    public partial class TMP_InputField : UnityEngine.UI.Selectable
     {
     }
 }
+

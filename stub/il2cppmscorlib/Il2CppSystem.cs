@@ -1,24 +1,24 @@
-namespace Il2CppSystem
+﻿namespace Il2CppSystem
 {
     /// <summary>No Il2CppObjectBase base: referencing that assembly here would be a build cycle.</summary>
-    public class Object
+    public partial class Object
     {
     }
 
-    public class Type : Object
+    public partial class Type : Object
     {
     }
 
-    public class Delegate : Object
+    public partial class Delegate : Object
     {
     }
 
-    public class MulticastDelegate : Delegate
+    public partial class MulticastDelegate : Delegate
     {
     }
 
     /// <summary>Class rather than a C# delegate so ConvertDelegate's generic argument accepts it.</summary>
-    public class Func<T, TResult> : MulticastDelegate
+    public partial class Func<T, TResult> : MulticastDelegate
     {
         public TResult Invoke(T arg)
         {
@@ -27,7 +27,7 @@ namespace Il2CppSystem
     }
 
     /// <summary>Class like Func: the real type is an interop wrapper with op_Implicit(System.Action).</summary>
-    public class Action : MulticastDelegate
+    public partial class Action : MulticastDelegate
     {
         public void Invoke()
         {
@@ -39,7 +39,7 @@ namespace Il2CppSystem
         }
     }
 
-    public class Action<T> : MulticastDelegate
+    public partial class Action<T> : MulticastDelegate
     {
         public void Invoke(T arg)
         {
@@ -52,7 +52,7 @@ namespace Il2CppSystem
     }
 
     /// <summary>Boxed value type in the interop assembly; HasValue/Value are the real property names.</summary>
-    public class Nullable<T> : Object
+    public partial class Nullable<T> : Object
     {
         public bool HasValue
         {
@@ -69,25 +69,25 @@ namespace Il2CppSystem
 namespace Il2CppSystem.Threading
 {
     /// <summary>Boxed value type in the interop assembly; only the name is needed to bind signatures.</summary>
-    public class CancellationToken : Object
+    public partial class CancellationToken : Object
     {
     }
 }
 
 namespace Il2CppSystem.Threading.Tasks
 {
-    public class Task : Object
+    public partial class Task : Object
     {
     }
 
-    public class Task<TResult> : Task
+    public partial class Task<TResult> : Task
     {
     }
 }
 
 namespace Il2CppSystem.Collections.Generic
 {
-    public class Dictionary<TKey, TValue> : Il2CppSystem.Object
+    public partial class Dictionary<TKey, TValue> : Il2CppSystem.Object
     {
         public TValue this[TKey key]
         {
@@ -101,7 +101,7 @@ namespace Il2CppSystem.Collections.Generic
         }
     }
 
-    public class List<T> : Il2CppSystem.Object
+    public partial class List<T> : Il2CppSystem.Object
     {
         public int Count
         {
@@ -118,7 +118,7 @@ namespace Il2CppSystem.Collections.Generic
         }
     }
 
-    public class HashSet<T> : Il2CppSystem.Object
+    public partial class HashSet<T> : Il2CppSystem.Object
     {
         public int Count
         {
@@ -136,7 +136,8 @@ namespace Il2CppSystem.Collections.Generic
     }
 
     /// <summary>Implements the managed interface in the real assembly, so foreach binds to it.</summary>
-    public interface IEnumerable<T> : System.Collections.Generic.IEnumerable<T>
+    public partial interface IEnumerable<T> : System.Collections.Generic.IEnumerable<T>
     {
     }
 }
+

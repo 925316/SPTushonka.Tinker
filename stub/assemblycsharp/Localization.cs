@@ -1,4 +1,4 @@
-namespace EFT
+﻿namespace EFT
 {
     /// <summary>Values are baked into call sites; keep the same numeric values as the real enum.</summary>
     public enum EStringCase
@@ -10,7 +10,7 @@ namespace EFT
     }
 
     /// <summary>Resolves a locale key to text in the current language (real extension method).</summary>
-    public static class LocalizationExtensions
+    public static partial class LocalizationExtensions
     {
         public static string Localized(this string key, EStringCase stringCase)
         {
@@ -18,3 +18,4 @@ namespace EFT
         }
     }
 }
+

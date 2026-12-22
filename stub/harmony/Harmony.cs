@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 
 namespace HarmonyLib;
 
-public class Harmony
+public partial class Harmony
 {
     public string Id { get; }
 
@@ -38,7 +38,7 @@ public class Harmony
     }
 }
 
-public class HarmonyMethod
+public partial class HarmonyMethod
 {
     public HarmonyMethod(MethodInfo method)
     {
@@ -46,7 +46,7 @@ public class HarmonyMethod
 }
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-public class HarmonyPatch : Attribute
+public partial class HarmonyPatch : Attribute
 {
     public HarmonyPatch()
     {
@@ -58,11 +58,12 @@ public class HarmonyPatch : Attribute
 }
 
 [AttributeUsage(AttributeTargets.Method)]
-public class HarmonyPrefix : Attribute
+public partial class HarmonyPrefix : Attribute
 {
 }
 
 [AttributeUsage(AttributeTargets.Method)]
-public class HarmonyPostfix : Attribute
+public partial class HarmonyPostfix : Attribute
 {
 }
+

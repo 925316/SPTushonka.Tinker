@@ -1,4 +1,4 @@
-using Il2CppInterop.Runtime.InteropTypes;
+﻿using Il2CppInterop.Runtime.InteropTypes;
 
 namespace EFT.InventoryLogic
 {
@@ -52,17 +52,17 @@ namespace EFT.InventoryLogic
         GP = 3,
     }
 
-    public class ItemAddress : Il2CppObjectBase
+    public partial class ItemAddress : Il2CppObjectBase
     {
         public IContainer Container { get; set; }
     }
 
-    public interface IContainer
+    public partial interface IContainer
     {
         Item ParentItem { get; }
     }
 
-    public class Item : Il2CppObjectBase
+    public partial class Item : Il2CppObjectBase
     {
         public string Id { get; set; }
 
@@ -90,7 +90,7 @@ namespace EFT.InventoryLogic
     }
 
     /// <summary>Item template; the *LocalizationKey members are locale keys resolved via Localized().</summary>
-    public class ItemTemplate : Il2CppObjectBase
+    public partial class ItemTemplate : Il2CppObjectBase
     {
         public string Name { get; }
 
@@ -107,23 +107,23 @@ namespace EFT.InventoryLogic
         public ItemTemplate Parent { get; }
     }
 
-    public class CompoundItem : Item
+    public partial class CompoundItem : Item
     {
     }
 
     /// <summary>Worn gear root: everything the player has equipped hangs below it.</summary>
-    public class InventoryEquipment : CompoundItem
+    public partial class InventoryEquipment : CompoundItem
     {
     }
 
-    public class ItemContext : Il2CppObjectBase
+    public partial class ItemContext : Il2CppObjectBase
     {
         public Item Item { get; set; }
 
         public EItemViewType ViewType { get; set; }
     }
 
-    public class CurrencyUtil
+    public partial class CurrencyUtil
     {
         public static EFT.MongoID GetCurrencyId(ECurrencyType currencyType)
         {
@@ -134,17 +134,17 @@ namespace EFT.InventoryLogic
 
 namespace EFT
 {
-    public class SupplyData : Il2CppObjectBase
+    public partial class SupplyData : Il2CppObjectBase
     {
         public Il2CppSystem.Collections.Generic.Dictionary<string, double> CurrencyCourses { get; set; }
     }
 
-    public class InGameStatus
+    public partial class InGameStatus
     {
         public static bool InRaid { get; set; }
     }
 
-    public class BarterTemplate : Il2CppObjectBase
+    public partial class BarterTemplate : Il2CppObjectBase
     {
         public string _tpl { get; set; }
 
@@ -154,7 +154,7 @@ namespace EFT
     }
 
     /// <summary>Implements ITradingSession in the real assembly, so Traders/ConfirmSell bind through it.</summary>
-    public interface IEftSession : EFT.Trading.ITradingSession
+    public partial interface IEftSession : EFT.Trading.ITradingSession
     {
         EFT.UI.Ragfair.RagFair RagFair { get; }
 
@@ -165,9 +165,9 @@ namespace EFT
     }
 
     /// <summary>Nested owner: the real TraderSettings type name is EFT.GlobalConfiguration+TraderSettings.</summary>
-    public class GlobalConfiguration
+    public partial class GlobalConfiguration
     {
-        public class TraderSettings
+        public partial class TraderSettings
         {
             public bool AvailableInRaid { get; set; }
 
@@ -178,14 +178,14 @@ namespace EFT
 
 namespace EFT.Trading
 {
-    public class TradingItemReference : Il2CppObjectBase
+    public partial class TradingItemReference : Il2CppObjectBase
     {
         public EFT.InventoryLogic.Item Item { get; set; }
 
         public int Count { get; set; }
     }
 
-    public interface ITradingSession
+    public partial interface ITradingSession
     {
         Il2CppSystem.Collections.Generic.IEnumerable<Trader> Traders { get; }
 
@@ -197,9 +197,9 @@ namespace EFT.Trading
         );
     }
 
-    public class Trader : Il2CppObjectBase
+    public partial class Trader : Il2CppObjectBase
     {
-        public class ItemPrice : Il2CppObjectBase
+        public partial class ItemPrice : Il2CppObjectBase
         {
             public int Amount { get; set; }
         }
@@ -231,12 +231,12 @@ namespace EFT.Trading
 
 namespace EFT.UI.Ragfair
 {
-    public class ItemMarketPrices : Il2CppObjectBase
+    public partial class ItemMarketPrices : Il2CppObjectBase
     {
         public float avg { get; set; }
     }
 
-    public class RagFair : Il2CppObjectBase
+    public partial class RagFair : Il2CppObjectBase
     {
         public bool Available { get; }
 
@@ -293,7 +293,7 @@ namespace EFT.Communications
         Hideout = 9,
     }
 
-    public class NotificationManager
+    public partial class NotificationManager
     {
         public static void DisplayMessageNotification(
             string message,
@@ -306,3 +306,4 @@ namespace EFT.Communications
         }
     }
 }
+

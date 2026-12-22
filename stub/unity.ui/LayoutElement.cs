@@ -1,10 +1,10 @@
-namespace UnityEngine.EventSystems
+﻿namespace UnityEngine.EventSystems
 {
-    public class UIBehaviour : UnityEngine.MonoBehaviour
+    public partial class UIBehaviour : UnityEngine.MonoBehaviour
     {
     }
 
-    public class EventSystem : UIBehaviour
+    public partial class EventSystem : UIBehaviour
     {
         public static EventSystem current { get; set; }
 
@@ -14,31 +14,31 @@ namespace UnityEngine.EventSystems
 
 namespace UnityEngine.UI
 {
-    public class Graphic : UnityEngine.EventSystems.UIBehaviour
+    public partial class Graphic : UnityEngine.EventSystems.UIBehaviour
     {
         public UnityEngine.Color color { get; set; }
     }
 
-    public class Image : Graphic
+    public partial class Image : Graphic
     {
     }
 
-    public class Selectable : UnityEngine.EventSystems.UIBehaviour
+    public partial class Selectable : UnityEngine.EventSystems.UIBehaviour
     {
         public Graphic targetGraphic { get; set; }
     }
 
-    public class Button : Selectable
+    public partial class Button : Selectable
     {
         /// <summary>Subclass of UnityEvent, so AddListener is inherited.</summary>
-        public class ButtonClickedEvent : UnityEngine.Events.UnityEvent
+        public partial class ButtonClickedEvent : UnityEngine.Events.UnityEvent
         {
         }
 
         public ButtonClickedEvent onClick { get; set; } = new ButtonClickedEvent();
     }
 
-    public class LayoutElement : UnityEngine.EventSystems.UIBehaviour
+    public partial class LayoutElement : UnityEngine.EventSystems.UIBehaviour
     {
         public float minWidth { get; set; }
 
@@ -49,3 +49,4 @@ namespace UnityEngine.UI
         public float preferredHeight { get; set; }
     }
 }
+

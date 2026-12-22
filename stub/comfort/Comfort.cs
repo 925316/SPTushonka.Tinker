@@ -1,6 +1,6 @@
-namespace Comfort.Common
+﻿namespace Comfort.Common
 {
-    public interface IResult
+    public partial interface IResult
     {
         string Error { get; }
 
@@ -8,7 +8,7 @@ namespace Comfort.Common
     }
 
     /// <summary>Wrapper delegate: converts from System.Action&lt;IResult&gt; in the real assembly.</summary>
-    public class Callback : Il2CppSystem.MulticastDelegate
+    public partial class Callback : Il2CppSystem.MulticastDelegate
     {
         public static implicit operator Callback(System.Action<IResult> action)
         {
@@ -17,7 +17,7 @@ namespace Comfort.Common
     }
 
     /// <summary>Boxed value type in the interop assembly; Value and Succeed are the real names.</summary>
-    public class Result<T> : Il2CppSystem.Object
+    public partial class Result<T> : Il2CppSystem.Object
     {
         public T Value { get; set; }
 
@@ -25,7 +25,7 @@ namespace Comfort.Common
     }
 
     /// <summary>Same wrapper shape as <see cref="Callback"/>; the real one converts from Action&lt;Result&lt;T&gt;&gt;.</summary>
-    public class Callback<T> : Il2CppSystem.MulticastDelegate
+    public partial class Callback<T> : Il2CppSystem.MulticastDelegate
     {
         public static implicit operator Callback<T>(System.Action<Result<T>> action)
         {
@@ -34,7 +34,7 @@ namespace Comfort.Common
     }
 
     /// <summary>Game-wide singleton registry; GameWorld is reached through Singleton&lt;GameWorld&gt;.Instance.</summary>
-    public class Singleton<T>
+    public partial class Singleton<T>
         where T : class
     {
         public static T Instance
@@ -61,3 +61,4 @@ namespace Comfort.Common
         }
     }
 }
+

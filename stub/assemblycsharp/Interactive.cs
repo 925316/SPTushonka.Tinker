@@ -1,13 +1,13 @@
 using Il2CppInterop.Runtime.InteropTypes;
 
 /// <summary>Marker implemented (through InteractableObject) by everything the world keeps in LootList.</summary>
-public interface IKillable
+public partial interface IKillable
 {
 }
 
 namespace EFT
 {
-    public class GameWorld : UnityEngine.MonoBehaviour
+    public partial class GameWorld : UnityEngine.MonoBehaviour
     {
         /// <summary>Loose loot and corpses; entries are filtered to LootItem and corpses skipped.</summary>
         public Il2CppSystem.Collections.Generic.List<IKillable> LootList { get; }
@@ -17,8 +17,12 @@ namespace EFT
         public CommonAssets.Scripts.Game.ExfiltrationController ExfiltrationController { get; }
     }
 
-    public class Player : UnityEngine.MonoBehaviour
+    public partial class Player : UnityEngine.MonoBehaviour
     {
+        public Player()
+        {
+        }
+
         public UnityEngine.Vector3 Position { get; }
 
         public EFT.Profile Profile { get; }
@@ -27,12 +31,12 @@ namespace EFT
 
 namespace EFT.Interactive
 {
-    public class InteractableObject : UnityEngine.MonoBehaviour, IKillable
+    public partial class InteractableObject : UnityEngine.MonoBehaviour, IKillable
     {
     }
 
     /// <summary>Loose loot on the ground; ObservedLootItem is the live client subclass.</summary>
-    public class LootItem : InteractableObject
+    public partial class LootItem : InteractableObject
     {
         public EFT.InventoryLogic.Item Item { get; }
 
@@ -40,22 +44,22 @@ namespace EFT.Interactive
     }
 
     /// <summary>Corpse container; also a LootItem, so the loot scan skips it explicitly.</summary>
-    public class Corpse : LootItem
+    public partial class Corpse : LootItem
     {
     }
 
     /// <summary>Live client subclass component found on loose world loot.</summary>
-    public class ObservedLootItem : LootItem
+    public partial class ObservedLootItem : LootItem
     {
     }
 
     /// <summary>Base of world interactive objects (containers, doors, ...).</summary>
-    public class WorldInteractiveObject : UnityEngine.MonoBehaviour
+    public partial class WorldInteractiveObject : UnityEngine.MonoBehaviour
     {
     }
 
     /// <summary>A lootable container (duffle bag, jacket, safe...): physical, but not a LootItem.</summary>
-    public class LootableContainer : WorldInteractiveObject
+    public partial class LootableContainer : WorldInteractiveObject
     {
         public EFT.InventoryLogic.ItemController ItemOwner { get; }
 
@@ -74,12 +78,12 @@ namespace EFT.Interactive
         Hidden = 7,
     }
 
-    public class ExitTriggerSettings
+    public partial class ExitTriggerSettings
     {
         public string Name { get; }
     }
 
-    public class ExfiltrationPoint : UnityEngine.MonoBehaviour
+    public partial class ExfiltrationPoint : UnityEngine.MonoBehaviour
     {
         public ExitTriggerSettings Settings { get; }
 
@@ -89,10 +93,11 @@ namespace EFT.Interactive
 
 namespace CommonAssets.Scripts.Game
 {
-    public class ExfiltrationController
+    public partial class ExfiltrationController
     {
         public static ExfiltrationController Instance { get; }
 
         public Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<EFT.Interactive.ExfiltrationPoint> ExfiltrationPoints { get; }
     }
 }
+

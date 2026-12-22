@@ -1,7 +1,8 @@
+#pragma warning disable CS0108
 namespace UnityEngine
 {
     /// <summary>Real struct in the interop dll. Only the members the ESP binds are declared.</summary>
-    public struct Vector3
+    public partial struct Vector3
     {
         public float x;
         public float y;
@@ -64,24 +65,22 @@ namespace UnityEngine
     }
 
     /// <summary>Real struct in the interop dll.</summary>
-    public struct Rect
+    public partial struct Rect
     {
-        public float x;
-        public float y;
-        public float width;
-        public float height;
-
         public Rect(float x, float y, float width, float height)
         {
-            this.x = x;
-            this.y = y;
-            this.width = width;
-            this.height = height;
+            this = default;
         }
     }
 
-    public class Camera : Behaviour
+    public partial class Camera : Behaviour
     {
+        public float fieldOfView { get; set; }
+
+        public float orthographicSize { get; set; }
+
+        public bool orthographic { get; set; }
+
         public static Camera main
         {
             get { return null!; }
@@ -94,7 +93,7 @@ namespace UnityEngine
         }
     }
 
-    public static class Mathf
+    public static partial class Mathf
     {
         public static float Sqrt(float f)
         {
@@ -152,7 +151,7 @@ namespace UnityEngine
         }
     }
 
-    public static class Time
+    public static partial class Time
     {
         public static float deltaTime
         {
@@ -180,7 +179,7 @@ namespace UnityEngine
         }
     }
 
-    public static class Screen
+    public static partial class Screen
     {
         public static int width
         {
@@ -203,11 +202,11 @@ namespace UnityEngine
         RGB565 = 7,
     }
 
-    public class Texture : Object
+    public partial class Texture : Object
     {
     }
 
-    public class Texture2D : Texture
+    public partial class Texture2D : Texture
     {
         public Texture2D(int width, int height)
         {
@@ -242,7 +241,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real struct; r/g/b/a are bytes.</summary>
-    public struct Color32
+    public partial struct Color32
     {
         public byte r;
         public byte g;
@@ -258,7 +257,7 @@ namespace UnityEngine
         }
     }
 
-    public class Renderer : Component
+    public partial class Renderer : Component
     {
         public Material material { get; set; }
 
@@ -267,7 +266,7 @@ namespace UnityEngine
         public bool receiveShadows { get; set; }
     }
 
-    public class SpriteRenderer : Renderer
+    public partial class SpriteRenderer : Renderer
     {
         public Sprite sprite { get; set; }
 
@@ -275,7 +274,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real struct in UnityEngine.CoreModule; only stored/assigned here (billboarding).</summary>
-    public struct Quaternion
+    public partial struct Quaternion
     {
         public float x;
         public float y;
@@ -313,7 +312,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real type in UnityEngine.CoreModule. Only the members the glow uses are declared.</summary>
-    public class Light : Behaviour
+    public partial class Light : Behaviour
     {
         public LightType type { get; set; }
 

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile-time surface of CoreServices: MonoBehaviourSingleton<T>. Real assembly is loaded by the game. -->
+  <PropertyGroup>
+    <AssemblyName>CoreServices</AssemblyName>
+    <RootNamespace>CoreServices</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\unity.core\UnityCoreStub.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
-namespace UnityEngine
+﻿namespace UnityEngine
 {
-    public class Input
+    public partial class Input
     {
         public static bool GetKey(KeyCode key)
         {
@@ -13,3 +13,4 @@ namespace UnityEngine
         }
     }
 }
+

@@ -1,7 +1,7 @@
-namespace BepInEx;
+﻿namespace BepInEx;
 
 [System.AttributeUsage(System.AttributeTargets.Class)]
-public class BepInPlugin : System.Attribute
+public partial class BepInPlugin : System.Attribute
 {
     public string GUID { get; }
     public string Name { get; }
@@ -14,3 +14,4 @@ public class BepInPlugin : System.Attribute
         this.Version = Version;
     }
 }
+

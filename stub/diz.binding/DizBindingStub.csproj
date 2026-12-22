@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compile-time surface of Diz.Binding: BindableEvent and friends. Real assembly is loaded by the game. -->
+  <PropertyGroup>
+    <AssemblyName>Diz.Binding</AssemblyName>
+    <RootNamespace>Diz.Binding</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\il2cppinterop.runtime\Il2CppInteropRuntimeStub.csproj" />
+    <ProjectReference Include="..\il2cppmscorlib\Il2CppMscorlibStub.csproj" />
+  </ItemGroup>
+
+</Project>

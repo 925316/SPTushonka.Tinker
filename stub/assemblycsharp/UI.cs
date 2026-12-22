@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace EFT.UI;
 
@@ -6,13 +6,13 @@ namespace EFT.UI;
 /// Profile lives on this base, not on QuestObjectiveView; moving it down would make the JIT
 /// look for a method the real base does not have.
 /// </summary>
-public class ObjectiveView<TObjectiveView> : UnityEngine.MonoBehaviour
+public partial class ObjectiveView<TObjectiveView> : UnityEngine.MonoBehaviour
     where TObjectiveView : ObjectiveView<TObjectiveView>
 {
     public EFT.Profile Profile { get; set; }
 }
 
-public class QuestObjectiveView : ObjectiveView<QuestObjectiveView>
+public partial class QuestObjectiveView : ObjectiveView<QuestObjectiveView>
 {
     public DefaultUIButton _handoverButton { get; set; }
 
@@ -28,7 +28,7 @@ public class QuestObjectiveView : ObjectiveView<QuestObjectiveView>
     }
 }
 
-public class DefaultUIButton : UnityEngine.MonoBehaviour
+public partial class DefaultUIButton : UnityEngine.MonoBehaviour
 {
     public UnityEngine.UI.LayoutElement _layoutElement { get; set; }
 
@@ -39,12 +39,12 @@ public class DefaultUIButton : UnityEngine.MonoBehaviour
     }
 }
 
-public class DialogWindowContext
+public partial class DialogWindowContext
 {
 }
 
 /// <summary>One TextMeshPro label; Show writes it through SetText.</summary>
-public class SimpleTooltip : UnityEngine.MonoBehaviour
+public partial class SimpleTooltip : UnityEngine.MonoBehaviour
 {
     public Il2CppSystem.Threading.CancellationToken Show(
         string text,
@@ -61,7 +61,7 @@ public class SimpleTooltip : UnityEngine.MonoBehaviour
     }
 }
 
-public class ItemUiContext
+public partial class ItemUiContext
 {
     public static ItemUiContext Instance { get; set; }
 
@@ -90,3 +90,4 @@ public class ItemUiContext
         return new DialogWindowContext();
     }
 }
+

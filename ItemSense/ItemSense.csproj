@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Client-only "item sense" pack: double-tap F flashes nearby loot, double-tap O flashes the
-         exfiltration points. Built against the compile-time stubs under stub\, so the build needs no
-         game install; at runtime BepInEx has already loaded the real assemblies, whose identities
-         match the stubs. -->
+    <!-- Built against the compile-time stubs under stub\, so the build needs no game install;
+         at runtime BepInEx has already loaded the real assemblies, whose identities match the stubs. -->
     <PropertyGroup>
         <Version>0.1.0</Version>
+        <Nullable>disable</Nullable>
+        <NoWarn>CS0108;CS0114;CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS0618;CS8632;CS8981;SYSLIB0003</NoWarn>
 
         <!-- Build mirrors the game root, so one copy deploys the pack. -->
         <OutputPath>$(MSBuildThisFileDirectory)..\Build\$(Configuration)\BepInEx\plugins\$(MSBuildProjectName)\</OutputPath>
@@ -28,10 +28,16 @@
         <ProjectReference Include="..\stub\il2cppmscorlib\Il2CppMscorlibStub.csproj">
             <Private>false</Private>
         </ProjectReference>
+        <ProjectReference Include="..\stub\harmony\HarmonyStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
         <ProjectReference Include="..\stub\unity.core\UnityCoreStub.csproj">
             <Private>false</Private>
         </ProjectReference>
         <ProjectReference Include="..\stub\unity.physics\UnityPhysicsStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\unity.audiomodule\UnityAudioModuleStub.csproj">
             <Private>false</Private>
         </ProjectReference>
         <!-- Listed only to stop these transitively-referenced stubs (via Assembly-CSharp) from being
@@ -49,6 +55,12 @@
             <Private>false</Private>
         </ProjectReference>
         <ProjectReference Include="..\stub\unity.textrendering\UnityTextRenderingStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\coreservices\CoreServicesStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\stub\diz.binding\DizBindingStub.csproj">
             <Private>false</Private>
         </ProjectReference>
         <ProjectReference Include="..\stub\assemblycsharp\AssemblyCSharpStub.csproj">

@@ -4,7 +4,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 namespace UnityEngine
 {
     /// <summary>Real struct in the interop dll (IsValueType=true), unlike EFT.MongoID.</summary>
-    public struct Vector2
+    public partial struct Vector2
     {
         public float x;
         public float y;
@@ -27,7 +27,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real struct in the interop dll.</summary>
-    public struct Color
+    public partial struct Color
     {
         public float r;
         public float g;
@@ -53,7 +53,7 @@ namespace UnityEngine
         }
     }
 
-    public class Object : Il2CppObjectBase
+    public partial class Object : Il2CppObjectBase
     {
         public string name { get; set; }
 
@@ -114,7 +114,7 @@ namespace UnityEngine
         LeftControl = 306,
     }
 
-    public class Component : Object
+    public partial class Component : Object
     {
         public Transform transform { get; }
 
@@ -147,16 +147,20 @@ namespace UnityEngine
         }
     }
 
-    public class Behaviour : Component
+    public partial class Behaviour : Component
     {
         public bool enabled { get; set; }
     }
 
-    public class MonoBehaviour : Behaviour
+    public partial class MonoBehaviour : Behaviour
     {
+        /// <summary>Keeps the implicit parameterless ctor available alongside the generated IntPtr one.</summary>
+        public MonoBehaviour()
+        {
+        }
     }
 
-    public class GameObject : Object
+    public partial class GameObject : Object
     {
         public bool activeInHierarchy { get; }
 
@@ -198,7 +202,7 @@ namespace UnityEngine
         }
     }
 
-    public class Transform : Component
+    public partial class Transform : Component
     {
         public Transform parent { get; set; }
 
@@ -224,7 +228,7 @@ namespace UnityEngine
         }
     }
 
-    public class RectTransform : Transform
+    public partial class RectTransform : Transform
     {
         public Vector2 anchorMin { get; set; }
 
@@ -241,7 +245,7 @@ namespace UnityEngine
         public Vector2 offsetMax { get; set; }
     }
 
-    public class Sprite : Object
+    public partial class Sprite : Object
     {
         /// <summary>Real: Sprite.Create(Texture2D, Rect, Vector2), pixelsPerUnit defaults to 100.</summary>
         public static Sprite Create(Texture2D texture, Rect rect, Vector2 pivot)
@@ -251,7 +255,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real struct in UnityEngine.CoreModule; only GetMask is used (layer-name -> mask).</summary>
-    public struct LayerMask
+    public partial struct LayerMask
     {
         public static int GetMask(params string[] layerNames)
         {
@@ -260,7 +264,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real struct in UnityEngine.CoreModule; only center/extents are read (collider anchor).</summary>
-    public struct Bounds
+    public partial struct Bounds
     {
         public Vector3 center { get; set; }
 
@@ -284,7 +288,7 @@ namespace UnityEngine
     }
 
     /// <summary>Real type in UnityEngine.CoreModule; only the members the glow quad binds are declared.</summary>
-    public class Mesh : Object
+    public partial class Mesh : Object
     {
         public Mesh()
         {
@@ -301,17 +305,17 @@ namespace UnityEngine
         }
     }
 
-    public class MeshFilter : Component
+    public partial class MeshFilter : Component
     {
         public Mesh sharedMesh { get; set; }
     }
 
     /// <summary>Introduces a mesh quad instead of a SpriteRenderer, which is what actually renders in 5.0.</summary>
-    public class MeshRenderer : Renderer
+    public partial class MeshRenderer : Renderer
     {
     }
 
-    public class Shader : Object
+    public partial class Shader : Object
     {
         public static Shader Find(string name)
         {
@@ -319,7 +323,7 @@ namespace UnityEngine
         }
     }
 
-    public class Material : Object
+    public partial class Material : Object
     {
         public Material(Shader shader)
         {
@@ -357,14 +361,14 @@ namespace UnityEngine.Rendering
 
 namespace UnityEngine.Events
 {
-    public class UnityEventBase : UnityEngine.Object
+    public partial class UnityEventBase : UnityEngine.Object
     {
         public void RemoveAllListeners()
         {
         }
     }
 
-    public class UnityEvent : UnityEventBase
+    public partial class UnityEvent : UnityEventBase
     {
         public void AddListener(UnityAction call)
         {
@@ -372,7 +376,7 @@ namespace UnityEngine.Events
     }
 
     /// <summary>Class, not a delegate: the real type converts from System.Action via op_Implicit.</summary>
-    public class UnityAction : System.Object
+    public partial class UnityAction : System.Object
     {
         public static implicit operator UnityAction(System.Action action)
         {
@@ -384,3 +388,4 @@ namespace UnityEngine.Events
         }
     }
 }
+

@@ -1,6 +1,6 @@
-namespace BepInEx.Unity.IL2CPP;
+﻿namespace BepInEx.Unity.IL2CPP;
 
-public abstract class BasePlugin
+public abstract partial class BasePlugin
 {
     public BepInEx.Logging.ManualLogSource Log { get; } = new();
 
@@ -13,3 +13,4 @@ public abstract class BasePlugin
         return true;
     }
 }
+

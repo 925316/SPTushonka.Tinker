@@ -1,4 +1,4 @@
-using Il2CppInterop.Runtime.InteropTypes;
+﻿using Il2CppInterop.Runtime.InteropTypes;
 
 namespace EFT
 {
@@ -12,12 +12,13 @@ namespace EFT
         Other = 4,
     }
 
-    public class WishlistManager : Il2CppObjectBase
+    public partial class WishlistManager : Il2CppObjectBase
     {
-        public bool IsInWishlist(EFT.MongoID templateId, bool noError, ref EWishlistGroup group)
+        public bool IsInWishlist(EFT.MongoID templateId, bool noError, out EWishlistGroup group)
         {
             group = default;
             return false;
         }
     }
 }
+

@@ -1,13 +1,13 @@
-namespace UnityEngine
+﻿namespace UnityEngine
 {
-    public class GUIStyleState
+    public partial class GUIStyleState
     {
         public Color textColor { get; set; }
 
         public Texture2D background { get; set; }
     }
 
-    public class GUIStyle
+    public partial class GUIStyle
     {
         public GUIStyle()
         {
@@ -28,12 +28,12 @@ namespace UnityEngine
         public GUIStyleState normal { get; set; }
     }
 
-    public class GUIContent
+    public partial class GUIContent
     {
     }
 
     /// <summary>Immediate-mode drawing. Only the calls the ESP makes are declared.</summary>
-    public static class GUI
+    public static partial class GUI
     {
         public static Color color { get; set; }
 
@@ -58,3 +58,4 @@ namespace UnityEngine
         }
     }
 }
+

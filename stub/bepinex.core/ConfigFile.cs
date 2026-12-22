@@ -1,6 +1,6 @@
 namespace BepInEx.Configuration;
 
-public class ConfigFile
+public partial class ConfigFile
 {
     public ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, string description)
     {
@@ -13,7 +13,8 @@ public class ConfigFile
     }
 }
 
-public class ConfigEntry<T>
+public partial class ConfigEntry<T> : ConfigEntryBase
 {
     public T Value { get; set; } = default!;
 }
+

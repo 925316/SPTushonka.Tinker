@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 
 namespace Il2CppInterop.Runtime
 {
     /// <summary>Turns a managed delegate into the il2cpp wrapper the game stores.</summary>
-    public static class DelegateSupport
+    public static partial class DelegateSupport
     {
         public static TIl2Cpp ConvertDelegate<TIl2Cpp>(Delegate @delegate)
         {
@@ -11,7 +11,7 @@ namespace Il2CppInterop.Runtime
         }
     }
 
-    public static class Il2CppType
+    public static partial class Il2CppType
     {
         public static Il2CppSystem.Type Of<T>()
         {
@@ -22,7 +22,7 @@ namespace Il2CppInterop.Runtime
 
 namespace Il2CppInterop.Runtime.InteropTypes
 {
-    public class Il2CppObjectBase
+    public partial class Il2CppObjectBase
     {
         public IntPtr Pointer { get; }
 
@@ -70,7 +70,7 @@ namespace Il2CppInterop.Runtime.InteropTypes
 
 namespace Il2CppInterop.Runtime.InteropTypes.Arrays
 {
-    public class Il2CppArrayBase<T>
+    public partial class Il2CppArrayBase<T>
     {
         public int Length
         {
@@ -84,7 +84,7 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
     }
 
     /// <summary>The ctor taking T[] is the one to use for method arguments.</summary>
-    public class Il2CppReferenceArray<T> : Il2CppArrayBase<T>
+    public partial class Il2CppReferenceArray<T> : Il2CppArrayBase<T>
     {
         public Il2CppReferenceArray(T[] array)
         {
@@ -92,7 +92,7 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
     }
 
     /// <summary>Marshals a value-type array (e.g. Color32[]) for il2cpp interop arguments.</summary>
-    public class Il2CppStructArray<T> : Il2CppArrayBase<T>
+    public partial class Il2CppStructArray<T> : Il2CppArrayBase<T>
     {
         public Il2CppStructArray(T[] array)
         {
@@ -108,7 +108,7 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
         }
     }
 
-    public class Il2CppStringArray : Il2CppArrayBase<string>
+    public partial class Il2CppStringArray : Il2CppArrayBase<string>
     {
         public Il2CppStringArray(string[] array)
         {
@@ -119,7 +119,7 @@ namespace Il2CppInterop.Runtime.InteropTypes.Arrays
 namespace Il2CppInterop.Runtime.Injection
 {
     /// <summary>Registers a managed class (e.g. a MonoBehaviour) so il2cpp can instantiate it.</summary>
-    public static class ClassInjector
+    public static partial class ClassInjector
     {
         public static void RegisterTypeInIl2Cpp<T>()
             where T : class
@@ -136,8 +136,9 @@ namespace Il2CppInterop.Runtime.Injection
         }
     }
 
-    public class RegisterTypeOptions
+    public partial class RegisterTypeOptions
     {
         public bool LogSuccess { get; set; }
     }
 }
+
