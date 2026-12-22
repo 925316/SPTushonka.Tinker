@@ -41,6 +41,15 @@
         <ProjectReference Include="..\..\stub\unity.textmeshpro\UnityTextMeshProStub.csproj">
             <Private>false</Private>
         </ProjectReference>
+        <ProjectReference Include="..\..\stub\coreservices\CoreServicesStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\diz.binding\DizBindingStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
+        <ProjectReference Include="..\..\stub\unity.audiomodule\UnityAudioModuleStub.csproj">
+            <Private>false</Private>
+        </ProjectReference>
         <ProjectReference Include="..\..\stub\assemblycsharp\AssemblyCSharpStub.csproj">
             <Private>false</Private>
         </ProjectReference>
