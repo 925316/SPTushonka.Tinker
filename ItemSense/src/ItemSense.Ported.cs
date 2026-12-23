@@ -5311,6 +5311,17 @@ namespace ItemSense.Components
 			{
 				return;
 			}
+			if (senseConstructor is SenseContainer)
+			{
+				try
+				{
+					senseConstructor.UpdateSense();
+				}
+				catch (Exception ex)
+				{
+					SensePlugin.Log.LogWarning((object)("[sense] container refresh failed: " + ex.GetType().Name + ": " + ex.Message));
+				}
+			}
 
 			if (UpdateIntensity)
 			{
