@@ -5,6 +5,7 @@ using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.Ragfair;
 using SPTarkov.Server.Core.Models.Enums;
+using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Services.Ragfair;
 
@@ -20,11 +21,10 @@ namespace PresetTrader;
 public class FleaStock(
     ISptLogger<FleaStock> logger,
     TemplateTable templateTable,
-    RagfairOfferService ragfairOfferService
+    RagfairOfferService ragfairOfferService,
+    ItemConfig itemConfig
 ) : IOnLoad
 {
-    // Vanilla trader assort convention: 999999 plus unlimitedCount, so buying in bulk
-    // behaves like any other trader.
     private const int OfferQuantity = 999999;
     private const long OfferLifetimeSeconds = 365L * 24L * 60L * 60L;
     private const double MinimumPrice = 1;
@@ -58,12 +58,14 @@ public class FleaStock(
                 continue;
             }
 
+            if (template.Properties is null)
+            {
+                logger.Warning($"[PresetTrader]: Template {tpl} has no properties, excluding it from the flea catalog");
+                continue;
+            }
+
             var price = ResolvePrice(tpl);
             injected += EnsureHandbookEntry(tpl, price);
-
-            // Keep the client's sell screen and the ragfair generator in agreement with the
-            // offers published below.
-            template.Properties.CanSellOnRagfair = true;
 
             _catalog.Add((tpl, price));
         }
@@ -84,12 +86,19 @@ public class FleaStock(
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var published = 0;
         var failed = 0;
+        Exception? firstError = null;
 
         foreach (var (tpl, price) in _catalog)
         {
             try
             {
-                var offer = CreateFleaOffer(tpl, templateTable.Items[tpl], price, now);
+                if (!templateTable.Items.TryGetValue(tpl, out var template) || template.Properties is null)
+                {
+                    failed++;
+                    continue;
+                }
+
+                var offer = CreateFleaOffer(tpl, template, price, now);
                 ragfairOfferService.AddOffer(offer);
 
                 if (ragfairOfferService.GetOfferByOfferId(offer.Id) is null)
@@ -100,8 +109,9 @@ public class FleaStock(
 
                 published++;
             }
-            catch
+            catch (Exception ex)
             {
+                firstError ??= ex;
                 failed++;
             }
         }
@@ -110,7 +120,8 @@ public class FleaStock(
 
         if (failed > 0)
         {
-            logger.Debug($"[PresetTrader]: Failed to publish {failed} item(s) to the flea market");
+            logger.Warning(
+                $"[PresetTrader]: Failed to publish {failed} item(s) to the flea market ({firstError?.Message})");
         }
 
         return published;
@@ -131,13 +142,41 @@ public class FleaStock(
             _categoryIds.Add(category.Id);
         }
 
+        if (itemConfig.HandbookPriceOverride is not null)
+        {
+            foreach (var (tpl, priceOverride) in itemConfig.HandbookPriceOverride)
+            {
+                if (priceOverride is null)
+                {
+                    continue;
+                }
+
+                var entry = templateTable.Handbook.Items.FirstOrDefault(item => item.Id == tpl);
+                if (entry is null)
+                {
+                    entry = new HandbookItem
+                    {
+                        Id = tpl,
+                        ParentId = priceOverride.ParentId,
+                        Price = priceOverride.Price
+                    };
+                    templateTable.Handbook.Items.Add(entry);
+                }
+
+                entry.Price = priceOverride.Price;
+                entry.ParentId = priceOverride.ParentId;
+            }
+        }
+
         foreach (var entry in templateTable.Handbook.Items)
         {
             _handbookIds.Add(entry.Id);
 
-            if (entry.Price is > 0)
+            var entryPrice = entry.Price ?? 0;
+            var hasPrice = entryPrice > 0 && double.IsFinite(entryPrice);
+            if (hasPrice)
             {
-                _handbookPrice[entry.Id] = entry.Price.Value;
+                _handbookPrice[entry.Id] = entryPrice;
             }
 
             if (!_parentByTpl.TryGetValue(entry.Id, out var parent))
@@ -147,7 +186,7 @@ public class FleaStock(
 
             _parentToCategory.TryAdd(parent, entry.ParentId);
 
-            if (entry.Price is > 0)
+            if (hasPrice)
             {
                 if (!_siblingPrices.TryGetValue(parent, out var prices))
                 {
@@ -155,7 +194,7 @@ public class FleaStock(
                     _siblingPrices[parent] = prices;
                 }
 
-                prices.Add(entry.Price.Value);
+                prices.Add(entryPrice);
             }
         }
 
@@ -171,11 +210,21 @@ public class FleaStock(
         // before the entries injected below exist.
         var handbookPrice = _handbookPrice.TryGetValue(tpl, out var fromHandbook) ? fromHandbook : 0;
         var dynamicPrice = templateTable.Prices.TryGetValue(tpl, out var fromTable) ? fromTable : 0;
+        if (!double.IsFinite(handbookPrice))
+        {
+            handbookPrice = 0;
+        }
+
+        if (!double.IsFinite(dynamicPrice))
+        {
+            dynamicPrice = 0;
+        }
+
         var price = Math.Max(handbookPrice, dynamicPrice);
 
         if (price >= MinimumPrice)
         {
-            return Math.Round(price);
+            return Math.Min(Math.Round(price), int.MaxValue);
         }
 
         return InferFromSiblings(tpl);
@@ -198,7 +247,7 @@ public class FleaStock(
 
             if (_siblingPrices.TryGetValue(parent, out var prices) && prices.Count > 0)
             {
-                return Math.Max(MinimumPrice, Math.Round(prices[prices.Count / 2]));
+                return Math.Clamp(Math.Round(prices[prices.Count / 2]), MinimumPrice, int.MaxValue);
             }
 
             current = parent;
@@ -226,9 +275,6 @@ public class FleaStock(
                 Price = price
             });
 
-        // Publish the value as a dynamic price too, so GetDynamicItemPrice and the flea price
-        // service see it without depending on when HandbookHelper hydrates.
-        templateTable.Prices[tpl] = price;
         _handbookIds.Add(tpl);
 
         return 1;
@@ -369,12 +415,15 @@ public class FleaStock(
 
     private void RemovePreviousOffers()
     {
-        foreach (var offer in ragfairOfferService.GetOffers())
+        var ownOfferIds = ragfairOfferService
+            .GetOffers()
+            .Where(offer => offer.User.Id == _sellerId)
+            .Select(offer => offer.Id)
+            .ToList();
+
+        foreach (var offerId in ownOfferIds)
         {
-            if (offer.User.Id == _sellerId)
-            {
-                ragfairOfferService.RemoveOfferById(offer.Id);
-            }
+            ragfairOfferService.RemoveOfferById(offerId);
         }
     }
 }

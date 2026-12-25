@@ -192,7 +192,24 @@ public partial class Refresher
                     continue;
                 }
 
-                var root = presetItems[0];
+                var byId = new Dictionary<string, Item>(StringComparer.Ordinal);
+                foreach (var presetItem in presetItems)
+                {
+                    if (presetItem is null)
+                    {
+                        continue;
+                    }
+
+                    byId[presetItem.Id.ToString()] = presetItem;
+                }
+
+                var root = FindRootItem(presetItems, byId);
+                if (root is null)
+                {
+                    logger.Warning($"[PresetTrader]: Preset '{name}' root item not found");
+                    continue;
+                }
+
                 if (expectedRoots.Count > 0 && !expectedRoots.Contains(root.Template.ToString()))
                 {
                     logger.Warning(

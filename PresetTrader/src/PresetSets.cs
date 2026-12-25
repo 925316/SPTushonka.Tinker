@@ -4,7 +4,7 @@ public class PresetSet
 {
     public string? RootTpl { get; set; }
 
-    // Overrides the handbook/flea sum, for templates that have no usable price.
+    // Overrides the computed price sum whenever set; zero fails the price check.
     public int? PriceOverride { get; set; }
 
     public List<PresetAttachment>? Attachments { get; set; }

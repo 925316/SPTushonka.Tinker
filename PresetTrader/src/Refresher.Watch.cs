@@ -48,6 +48,7 @@ public partial class Refresher
 
     private readonly object _presetChangeGate = new();
     private string? _lastChangedPresetFile;
+    private long _presetDirtyVersion;
 
     /// <summary>
     /// Starts watching the db folder. An edit only sets a dirty flag and is applied
@@ -60,46 +61,58 @@ public partial class Refresher
             return;
         }
 
-        var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        var presetDirectory = Path.Combine(pathToMod, "db");
-        if (!Directory.Exists(presetDirectory))
+        try
         {
-            logger.Warning($"[PresetTrader]: {presetDirectory} not found, live preset reload disabled");
-            return;
+            var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
+            var presetDirectory = Path.Combine(pathToMod, "db");
+            if (!Directory.Exists(presetDirectory))
+            {
+                logger.Warning($"[PresetTrader]: {presetDirectory} not found, live preset reload disabled");
+                return;
+            }
+
+            var watcher = new FileSystemWatcher(presetDirectory, "*.json")
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
+                IncludeSubdirectories = false
+            };
+
+            watcher.Changed += (_, args) => OnPresetPathTouched(args.FullPath);
+            watcher.Created += (_, args) => OnPresetPathTouched(args.FullPath);
+            watcher.Deleted += (_, args) => OnPresetPathTouched(args.FullPath);
+            watcher.Renamed += (_, args) =>
+            {
+                OnPresetPathTouched(args.OldFullPath);
+                OnPresetPathTouched(args.FullPath);
+            };
+            watcher.Error += (_, args) => OnPresetWatcherError(args.GetException());
+
+            watcher.EnableRaisingEvents = true;
+
+            // Keep the instance referenced or the GC collects it and events stop silent.
+            _presetWatcher = watcher;
+
+            logger.Debug($"[PresetTrader]: watching {presetDirectory} for preset edits");
         }
-
-        var watcher = new FileSystemWatcher(presetDirectory, "*.json")
+        catch (Exception ex)
         {
-            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
-            IncludeSubdirectories = false
-        };
-
-        watcher.Changed += (_, args) => OnPresetPathTouched(args.FullPath);
-        watcher.Created += (_, args) => OnPresetPathTouched(args.FullPath);
-        watcher.Deleted += (_, args) => OnPresetPathTouched(args.FullPath);
-        watcher.Renamed += (_, args) => OnPresetPathTouched(args.FullPath);
-        watcher.Error += (_, args) => OnPresetWatcherError(args.GetException());
-
-        watcher.EnableRaisingEvents = true;
-
-        // Keep the instance referenced or the GC collects it and events stop silent.
-        _presetWatcher = watcher;
-
-        logger.Debug($"[PresetTrader]: watching {presetDirectory} for preset edits");
+            logger.Warning($"[PresetTrader]: Could not watch presets for live reload: {ex.Message}");
+        }
     }
 
     /// <summary>
-    /// Rebuilds the round the edited file feeds and returns true so the caller skips
-    /// rotating, making the edit visible on the open that triggered it.
+    /// Rebuilds the round the edited file feeds, or returns true while the edit is
+    /// pending or the file is invalid/unreadable, so the caller skips rotating.
+    /// Caller must hold _assortGate.
     /// </summary>
-    public bool TryApplyPresetChange(MongoId sessionId)
+    private bool TryApplyPresetChangeLocked(MongoId sessionId, long now)
     {
         if (!_presetsDirty || _traderId is null)
         {
             return false;
         }
 
-        if (CurrentUnixMs() - Interlocked.Read(ref _lastPresetChangeUnixMs) < PresetReloadQuietMs)
+        if (now - Interlocked.Read(ref _lastPresetChangeUnixMs) < PresetReloadQuietMs)
         {
             return true;
         }
@@ -111,9 +124,11 @@ public partial class Refresher
         }
 
         string? changedFile;
+        long version;
         lock (_presetChangeGate)
         {
             changedFile = _lastChangedPresetFile;
+            version = _presetDirtyVersion;
         }
 
         var questSet = GetActiveQuestPresetSet(sessionId);
@@ -124,25 +139,33 @@ public partial class Refresher
             case PresetFileState.Unreadable:
                 return true;
             case PresetFileState.Invalid:
-                _presetsDirty = false;
+                ClearDirtyIfVersion(version);
                 WarnThrottled("preset edit ignored, keeping the current assorts");
 
                 return true;
         }
 
-        if (TryRebuildRound(traderId, traderData, round, questSet))
+        if (TryRebuildRoundLocked(traderId, traderData, round, questSet))
         {
-            _presetsDirty = false;
-
-            lock (_presetChangeGate)
-            {
-                _lastChangedPresetFile = null;
-            }
-
+            ClearDirtyIfVersion(version);
             logger.Debug("[PresetTrader]: presets reloaded from disk");
         }
 
         return true;
+    }
+
+    private void ClearDirtyIfVersion(long version)
+    {
+        lock (_presetChangeGate)
+        {
+            if (_presetDirtyVersion != version)
+            {
+                return;
+            }
+
+            _lastChangedPresetFile = null;
+            _presetsDirty = false;
+        }
     }
 
     private void OnPresetPathTouched(string fullPath)
@@ -183,15 +206,20 @@ public partial class Refresher
         lock (_presetChangeGate)
         {
             _lastChangedPresetFile = fileName;
+            _presetDirtyVersion++;
+            _presetsDirty = true;
         }
-
-        _presetsDirty = true;
     }
 
+    // A buffer overflow drops events; force a reload instead of serving stale presets.
     private void OnPresetWatcherError(Exception? exception)
     {
-        // A buffer overflow drops events; force a reload instead of serving stale presets.
-        _presetsDirty = true;
+        lock (_presetChangeGate)
+        {
+            _lastChangedPresetFile = null;
+            _presetDirtyVersion++;
+            _presetsDirty = true;
+        }
 
         logger.Warning($"[PresetTrader]: preset watcher failed, forcing a reload: {exception?.Message}");
     }
@@ -203,8 +231,7 @@ public partial class Refresher
 
         foreach (var (relativePath, shape, fileRound) in WatchedPresets)
         {
-            // Only the files this round reads can break it.
-            if (fileRound != round)
+            if (round >= 0 && fileRound != round)
             {
                 continue;
             }
@@ -212,14 +239,14 @@ public partial class Refresher
             try
             {
                 var raw = File.ReadAllText(Path.Combine(pathToMod, relativePath));
+                var isNull = shape == PresetFileShape.PresetSetList
+                    ? jsonUtil.Deserialize<List<PresetSet>>(raw) is null
+                    : jsonUtil.Deserialize<Dictionary<string, List<Item>>>(raw) is null;
+                if (isNull)
+                {
+                    WarnThrottled($"{relativePath} is not a valid preset document");
 
-                if (shape == PresetFileShape.PresetSetList)
-                {
-                    jsonUtil.Deserialize<List<PresetSet>>(raw);
-                }
-                else
-                {
-                    jsonUtil.Deserialize<Dictionary<string, List<Item>>>(raw);
+                    return PresetFileState.Invalid;
                 }
             }
             catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -274,42 +301,43 @@ public partial class Refresher
     private AssortSnapshot TakeSnapshot(Trader traderData)
     {
         return new AssortSnapshot(
-            [.. traderData.Assort.Items],
-            new Dictionary<MongoId, List<List<BarterScheme>>>(traderData.Assort.BarterScheme),
+            cloner.Clone(traderData.Assort.Items) ?? [],
+            traderData.Assort.BarterScheme.ToDictionary(
+                pair => pair.Key,
+                pair => cloner.Clone(pair.Value) ?? []),
             new Dictionary<MongoId, int>(traderData.Assort.LoyalLevelItems),
-            new Dictionary<MongoId, MongoId>(_buildRootIds),
-            new Dictionary<MongoId, string>(_buildSignatures),
-            new Dictionary<MongoId, List<Item>>(_keyPackByRootId));
+            new Dictionary<string, MongoId>(_buildRootIds),
+            new Dictionary<string, string>(_buildSignatures),
+            _keyPackByRootId.ToDictionary(
+                pair => pair.Key,
+                pair => cloner.Clone(pair.Value) ?? []),
+            _attachedKeyIds.ToDictionary(
+                pair => pair.Key,
+                pair => new List<MongoId>(pair.Value)),
+            _rotationState);
     }
 
     // Returns true when the round was rebuilt, false when it was rolled back.
-    private bool TryRebuildRound(MongoId traderId, Trader traderData, int round, HashSet<string>? questSet)
+    private bool TryRebuildRoundLocked(MongoId traderId, Trader traderData, int round, HashSet<string>? questSet)
     {
         var snapshot = TakeSnapshot(traderData);
 
         try
         {
-            lock (_assortGate)
+            if (round >= 0)
             {
-                if (round >= 0)
-                {
-                    _rotationState = round;
-                }
-
-                ClearAssort(traderData);
-                ResetAssortTracking();
-                PopulateRound(traderId, traderData, questSet);
+                _rotationState = round;
             }
+
+            ClearAssort(traderData);
+            ResetAssortTracking();
+            PopulateRound(traderId, traderData, questSet);
 
             return true;
         }
         catch (Exception ex)
         {
-            lock (_assortGate)
-            {
-                RestoreAssort(traderData, snapshot);
-            }
-
+            RestoreAssort(traderData, snapshot);
             WarnThrottled($"reload failed, keeping the current assorts ({ex.Message})");
 
             return false;
@@ -319,7 +347,6 @@ public partial class Refresher
     private void RestoreAssort(Trader traderData, AssortSnapshot snapshot)
     {
         ClearAssort(traderData);
-
         traderData.Assort.Items.AddRange(snapshot.Items);
 
         foreach (var (key, value) in snapshot.BarterScheme)
@@ -349,6 +376,14 @@ public partial class Refresher
         {
             _keyPackByRootId[key] = value;
         }
+
+        _attachedKeyIds.Clear();
+        foreach (var (key, value) in snapshot.AttachedKeyIds)
+        {
+            _attachedKeyIds[key] = value;
+        }
+
+        _rotationState = snapshot.RotationState;
     }
 
     private void WarnThrottled(string message)
@@ -368,9 +403,11 @@ public partial class Refresher
         List<Item> Items,
         Dictionary<MongoId, List<List<BarterScheme>>> BarterScheme,
         Dictionary<MongoId, int> LoyalLevelItems,
-        Dictionary<MongoId, MongoId> BuildRootIds,
-        Dictionary<MongoId, string> BuildSignatures,
-        Dictionary<MongoId, List<Item>> KeyPacks);
+        Dictionary<string, MongoId> BuildRootIds,
+        Dictionary<string, string> BuildSignatures,
+        Dictionary<MongoId, List<Item>> KeyPacks,
+        Dictionary<MongoId, List<MongoId>> AttachedKeyIds,
+        int RotationState);
 
     private enum PresetFileShape
     {

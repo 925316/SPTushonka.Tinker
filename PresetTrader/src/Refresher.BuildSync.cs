@@ -35,9 +35,9 @@ public partial class Refresher
         }
 
         var syncedCount = 0;
-        var currentBuildIds = new HashSet<MongoId>();
+        var currentBuildKeys = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (var (_, profile) in profileHelper.GetProfiles())
+        foreach (var (profileId, profile) in profileHelper.GetProfiles())
         {
             var weaponBuilds = profile?.UserBuildData?.WeaponBuilds;
             if (weaponBuilds is null || weaponBuilds.Count == 0)
@@ -52,67 +52,53 @@ public partial class Refresher
                     continue;
                 }
 
-                currentBuildIds.Add(build.Id);
-
-                var signature = ComputeBuildSignature(build.Items);
-
-                if (_buildRootIds.TryGetValue(build.Id, out var existingRootId)
-                    && _buildSignatures.TryGetValue(build.Id, out var existingSignature)
-                    && existingSignature == signature)
+                var key = $"{profileId}:{build.Id}";
+                if (!currentBuildKeys.Add(key))
                 {
+                    logger.Warning(
+                        $"[PresetTrader]: Skipping duplicate build id '{build.Id}' in profile {profileId}");
                     continue;
-                }
-
-                if (_buildRootIds.TryGetValue(build.Id, out var staleRootId))
-                {
-                    RemoveBuildAssort(traderData, staleRootId);
-                    _buildRootIds.Remove(build.Id);
-                    _buildSignatures.Remove(build.Id);
                 }
 
                 try
                 {
-                    var itemList = cloner.Clone(build.Items);
-                    if (itemList is null || itemList.Count == 0)
+                    var signature = ComputeBuildSignature(build.Items);
+
+                    if (_buildRootIds.TryGetValue(key, out var existingRootId)
+                        && _buildSignatures.TryGetValue(key, out var existingSignature)
+                        && existingSignature == signature
+                        && traderData.Assort.Items.Any(item => item.Id == existingRootId))
                     {
-                        logger.Warning(
-                            $"[PresetTrader]: Failed to clone build '{build.Name}' ({build.Id}), skipping");
                         continue;
                     }
 
-                    var newRootId = itemList.RemapRootItemId();
-
-                    var rootItem = itemList.FirstOrDefault(item => item.Id == newRootId);
-                    if (rootItem is null)
+                    var itemList = ClonePresetTree(build.Items, out var newRootId, out var invalidReason, validateSlots: false);
+                    if (itemList is null)
                     {
                         logger.Warning(
-                            $"[PresetTrader]: Root item not found for build '{build.Name}' ({build.Id}), skipping");
+                            $"[PresetTrader]: Skipping build '{build.Name}' ({build.Id}) - {invalidReason}");
                         continue;
                     }
 
-                    rootItem.ParentId = TraderRootParentId;
-                    rootItem.SlotId = TraderRootParentId;
-                    rootItem.Upd ??= new Upd();
-                    rootItem.Upd.StackObjectsCount = 999;
-                    rootItem.Upd.UnlimitedCount = true;
-                    rootItem.Upd.BuyRestrictionCurrent = 0;
-
+                    var rootItem = itemList.First(item => item.Id == newRootId);
                     foreach (var part in itemList)
                     {
-                        part.Upd ??= new Upd();
-                        part.Upd.SpawnedInSession = itemHelper.IsOfBaseclass(part.Template, BaseClasses.AMMO)
-                            ? null
-                            : true;
-                        NormalizeDurability(part);
+                        NormalizeItemForSale(part);
                     }
 
-                    var price = (int)itemList.Select(item => item.Template).Sum(itemHelper.GetItemMaxPrice);
-
+                    var price = ComputePrice(itemList, newRootId);
                     if (price <= 0)
                     {
                         logger.Warning(
                             $"[PresetTrader]: Skipping build '{build.Name}' ({build.Id}) - total price is 0");
                         continue;
+                    }
+
+                    ApplyShelfRootStock(rootItem);
+
+                    if (_buildRootIds.TryGetValue(key, out var staleRootId))
+                    {
+                        RemoveBuildAssort(traderData, staleRootId);
                     }
 
                     traderData.Assort.Items.AddRange(itemList);
@@ -130,8 +116,8 @@ public partial class Refresher
 
                     traderData.Assort.LoyalLevelItems[newRootId] = 1;
 
-                    _buildRootIds[build.Id] = newRootId;
-                    _buildSignatures[build.Id] = signature;
+                    _buildRootIds[key] = newRootId;
+                    _buildSignatures[key] = signature;
 
                     syncedCount++;
                 }
@@ -145,7 +131,7 @@ public partial class Refresher
 
         foreach (var kvp in _buildRootIds.ToList())
         {
-            if (!currentBuildIds.Contains(kvp.Key))
+            if (!currentBuildKeys.Contains(kvp.Key))
             {
                 RemoveBuildAssort(traderData, kvp.Value);
                 _buildRootIds.Remove(kvp.Key);
@@ -155,7 +141,6 @@ public partial class Refresher
 
         return syncedCount;
     }
-
 
     private void RemoveBuildAssort(Trader traderData, MongoId rootId)
     {
@@ -180,15 +165,94 @@ public partial class Refresher
         traderData.Assort.LoyalLevelItems.Remove(rootId);
     }
 
-    // Only track equipment composition. Build names, item IDs, and runtime state
-    private static string ComputeBuildSignature(List<Item> items)
+    private string ComputeBuildSignature(List<Item> items)
     {
-        var parts = items
-            .Select(item => $"{item.Template}|{item.SlotId ?? string.Empty}")
-            .OrderBy(x => x, StringComparer.Ordinal)
-            .ToArray();
+        var byId = new Dictionary<string, Item>(StringComparer.Ordinal);
+        foreach (var item in items)
+        {
+            if (item is not null)
+            {
+                byId[item.Id.ToString()] = item;
+            }
+        }
 
-        return string.Join(";", parts);
+        var root = FindRootItem(items, byId);
+        if (root is null)
+        {
+            return string.Join(
+                ";",
+                items.Where(item => item is not null)
+                    .Select(ItemSignature)
+                    .OrderBy(x => x, StringComparer.Ordinal));
+        }
+
+        var childrenByParent = new Dictionary<string, List<Item>>(StringComparer.Ordinal);
+        foreach (var item in items)
+        {
+            if (item is null || ReferenceEquals(item, root) || string.IsNullOrEmpty(item.ParentId))
+            {
+                continue;
+            }
+
+            if (!byId.ContainsKey(item.ParentId))
+            {
+                continue;
+            }
+
+            if (!childrenByParent.TryGetValue(item.ParentId, out var siblings))
+            {
+                siblings = [];
+                childrenByParent[item.ParentId] = siblings;
+            }
+
+            siblings.Add(item);
+        }
+
+        var visited = new HashSet<string>(StringComparer.Ordinal) { root.Id.ToString() };
+        var signature = BuildNodeSignature(root, childrenByParent, visited);
+
+        if (visited.Count < byId.Count)
+        {
+            var extras = items
+                .Where(item => item is not null && !visited.Contains(item.Id.ToString()))
+                .Select(ItemSignature)
+                .OrderBy(x => x, StringComparer.Ordinal);
+            signature += "|" + string.Join(";", extras);
+        }
+
+        return signature;
+    }
+
+    private string BuildNodeSignature(
+        Item item,
+        Dictionary<string, List<Item>> childrenByParent,
+        HashSet<string> visited)
+    {
+        var childSignatures = new List<string>();
+        if (childrenByParent.TryGetValue(item.Id.ToString(), out var children))
+        {
+            foreach (var child in children)
+            {
+                if (!visited.Add(child.Id.ToString()))
+                {
+                    continue;
+                }
+
+                childSignatures.Add(BuildNodeSignature(child, childrenByParent, visited));
+            }
+        }
+
+        childSignatures.Sort(StringComparer.Ordinal);
+
+        return $"{ItemSignature(item)}[{string.Join(",", childSignatures)}]";
+    }
+
+    private string ItemSignature(Item item)
+    {
+        var upd = jsonUtil.Serialize(item.Upd ?? new Upd());
+        var location = jsonUtil.Serialize(item.Location);
+
+        return $"{item.Template}|{item.SlotId}|{upd}|{location}";
     }
 
     private void NormalizeDurability(Item item)

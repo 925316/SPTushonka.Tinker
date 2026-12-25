@@ -51,40 +51,53 @@ public partial class Refresher
             return;
         }
 
-        var now = CurrentUnixMs();
-
-        DetachInjectedKeyPacks();
-
-        if (now - Interlocked.Read(ref _lastOtherTraderAssortFetchUnixMs) < CompanionWindowMs)
+        try
         {
-            return;
-        }
+            lock (_assortGate)
+            {
+                if (_traderId is null)
+                {
+                    return;
+                }
 
-        if (now - Interlocked.Read(ref _lastPurchaseUnixMs) < PostPurchaseSuppressMs)
+                var decisionNow = CurrentUnixMs();
+                DetachInjectedKeyPacksLocked();
+
+                if (decisionNow - Interlocked.Read(ref _lastOtherTraderAssortFetchUnixMs) < CompanionWindowMs)
+                {
+                    return;
+                }
+
+                if (decisionNow - Interlocked.Read(ref _lastPurchaseUnixMs) < PostPurchaseSuppressMs)
+                {
+                    return;
+                }
+
+                if (decisionNow - Interlocked.Read(ref _lastRotationUnixMs) < MinRotationIntervalMs)
+                {
+                    return;
+                }
+
+                // An edit beats rotating: the player changed a file, not asked for the next round.
+                if (TryApplyPresetChangeLocked(sessionId, decisionNow))
+                {
+                    return;
+                }
+
+                Interlocked.Exchange(ref _lastRotationUnixMs, decisionNow);
+                RotateLocked(_traderId.Value, sessionId);
+            }
+        }
+        catch (Exception ex)
         {
-            return;
+            logger.Error($"[PresetTrader]: Could not decide the next assortment: {ex}");
         }
-
-        if (now - Interlocked.Read(ref _lastRotationUnixMs) < MinRotationIntervalMs)
-        {
-            return;
-        }
-
-        // An edit beats rotating: the player changed a file, not asked for the next round.
-        if (TryApplyPresetChange(sessionId))
-        {
-            return;
-        }
-
-        Interlocked.Exchange(ref _lastRotationUnixMs, now);
-        Rotate(_traderId.Value, sessionId);
     }
 
     public void NotifyTrade()
     {
         Interlocked.Exchange(ref _lastPurchaseUnixMs, CurrentUnixMs());
     }
-
 
     public void InitialLoad()
     {
@@ -101,39 +114,57 @@ public partial class Refresher
             return;
         }
 
-        _rotationState = RotationBuilds;
-
-        if (_gunsmithPresetsEnabled)
-        {
-            ValidateQuestPresetMapping();
-        }
-
         lock (_assortGate)
         {
-            _buildRootIds.Clear();
-            _buildSignatures.Clear();
+            var snapshot = TakeSnapshot(traderData);
 
-            var entryCount = PopulatePresets(traderData, "db/entryPresets.json");
-            var buildCount = RefreshCore(traderId);
-            var equipmentCount = PopulatePresets(traderData, "db/equipmentPresets.json");
-            var consumableCount = PopulatePresets(traderData, "db/consumablePresets.json");
-            var weaponCount = _builtInWeaponPresetsEnabled
-                ? PopulateWeaponPresets(traderData, "db/weaponPresets.json")
-                : 0;
+            try
+            {
+                _rotationState = RotationBuilds;
 
-            var rotationNote =
-                $"Entry presets on the builds round. Rotation: builds (player builds, equipment, consumables; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
-                + $"key packs {(_keyPacksEnabled ? "enabled" : "disabled")}; "
-                + $"gunsmith round {(_gunsmithPresetsEnabled ? "enabled" : "disabled")} (db/config.jsonc).";
+                if (_gunsmithPresetsEnabled)
+                {
+                    try
+                    {
+                        ValidateQuestPresetMapping();
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.Warning(
+                            $"[PresetTrader]: Could not validate the gunsmith preset mapping: {ex.Message}");
+                    }
+                }
 
-            logger.Success(
-                $"[PresetTrader]: Loaded {entryCount} entry preset(s), {buildCount} weapon build(s), {equipmentCount} equipment preset(s), {consumableCount} consumable preset(s) and {weaponCount} weapon preset(s) to trader {traderId}. {rotationNote}");
+                ClearAssort(traderData);
+                ResetAssortTracking();
+
+                var entryCount = PopulatePresets(traderData, "db/entryPresets.json");
+                var buildCount = RefreshCore(traderId);
+                var equipmentCount = PopulatePresets(traderData, "db/equipmentPresets.json");
+                var consumableCount = PopulatePresets(traderData, "db/consumablePresets.json");
+                var weaponCount = _builtInWeaponPresetsEnabled
+                    ? PopulateWeaponPresets(traderData, "db/weaponPresets.json")
+                    : 0;
+
+                var rotationNote =
+                    $"Entry presets on the builds round. Rotation: builds (player builds, equipment, consumables; built-in weapon presets {(_builtInWeaponPresetsEnabled ? "enabled" : "disabled")}); "
+                    + $"key packs {(_keyPacksEnabled ? "enabled" : "disabled")}; "
+                    + $"gunsmith round {(_gunsmithPresetsEnabled ? "enabled" : "disabled")} (db/config.jsonc).";
+
+                logger.Success(
+                    $"[PresetTrader]: Loaded {entryCount} entry preset(s), {buildCount} weapon build(s), {equipmentCount} equipment preset(s), {consumableCount} consumable preset(s) and {weaponCount} weapon preset(s) to trader {traderId}. {rotationNote}");
+            }
+            catch (Exception ex)
+            {
+                RestoreAssort(traderData, snapshot);
+                logger.Error($"[PresetTrader]: Initial preset load failed, restored the previous assorts: {ex}");
+            }
         }
 
         StartWatchingPresets();
     }
 
-    private void Rotate(MongoId traderId, MongoId sessionId)
+    private void RotateLocked(MongoId traderId, MongoId sessionId)
     {
         if (!tradersTable.TryGetValue(traderId, out var traderData))
         {
@@ -141,27 +172,22 @@ public partial class Refresher
             return;
         }
 
-        lock (_assortGate)
+        var questSet = GetActiveQuestPresetSet(sessionId);
+        var nextState = NextRotationState(_rotationState, questSet);
+        var snapshot = TakeSnapshot(traderData);
+
+        try
         {
-            var questSet = GetActiveQuestPresetSet(sessionId);
-            var previousState = _rotationState;
-            var nextState = NextRotationState(previousState, questSet);
-            var snapshot = TakeSnapshot(traderData);
+            _rotationState = nextState;
+            ClearAssort(traderData);
+            ResetAssortTracking();
 
-            try
-            {
-                _rotationState = nextState;
-                ClearAssort(traderData);
-                ResetAssortTracking();
-
-                PopulateRound(traderId, traderData, questSet);
-            }
-            catch (Exception ex)
-            {
-                _rotationState = previousState;
-                RestoreAssort(traderData, snapshot);
-                logger.Error($"[PresetTrader]: Failed to rotate to round {nextState}, kept the previous assorts: {ex}");
-            }
+            PopulateRound(traderId, traderData, questSet);
+        }
+        catch (Exception ex)
+        {
+            RestoreAssort(traderData, snapshot);
+            logger.Error($"[PresetTrader]: Failed to rotate to round {nextState}, kept the previous assorts: {ex}");
         }
     }
 

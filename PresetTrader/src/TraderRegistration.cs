@@ -40,7 +40,7 @@ public class TraderRegistration(
 {
     private const string InsuranceDialogueFile = "db/insuranceDialogue.json";
 
-    // spt-insurance defaults to 75% for a trader missing from returnChancePercent,
+    // InsuranceController defaults to 75% for a trader missing from returnChancePercent,
     // and warns for every item it rolls
     private const double InsuranceReturnChancePercent = 100;
 
@@ -50,10 +50,26 @@ public class TraderRegistration(
     {
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
-        var traderBase = modHelper.GetJsonDataFromFile<TraderBase>(pathToMod, "db/base.json");
+        TraderBase? traderBase;
+        try
+        {
+            traderBase = modHelper.GetJsonDataFromFile<TraderBase>(pathToMod, "db/base.json");
+        }
+        catch (Exception ex)
+        {
+            logger.Error($"[PresetTrader]: db/base.json could not be loaded, aborting trader registration ({ex.Message})");
+            return Task.CompletedTask;
+        }
+
         if (traderBase is null)
         {
             logger.Error("[PresetTrader]: db/base.json not found, aborting trader registration");
+            return Task.CompletedTask;
+        }
+
+        if (traderBase.Id.IsEmpty)
+        {
+            logger.Error("[PresetTrader]: Trader id is missing, aborting trader registration");
             return Task.CompletedTask;
         }
 
@@ -114,9 +130,26 @@ public class TraderRegistration(
     /// </summary>
     private Dictionary<string, List<string>?> LoadInsuranceDialogue(string pathToMod, TraderBase traderBase)
     {
-        var dialogue = modHelper.GetJsonDataFromFile<Dictionary<string, List<string>?>>(
-            pathToMod,
-            InsuranceDialogueFile);
+        Dictionary<string, List<string>?>? dialogue;
+        try
+        {
+            dialogue = modHelper.GetJsonDataFromFile<Dictionary<string, List<string>?>>(
+                pathToMod,
+                InsuranceDialogueFile);
+        }
+        catch (Exception ex)
+        {
+            logger.Error(
+                $"[PresetTrader]: {InsuranceDialogueFile} could not be loaded; " +
+                $"insurance is disabled because a return would fail at the end of a raid ({ex.Message})");
+
+            if (traderBase.Insurance is not null)
+            {
+                traderBase.Insurance.Availability = false;
+            }
+
+            return [];
+        }
 
         var missingKeys = _requiredInsuranceDialogueKeys
             .Where(key => dialogue?.GetValueOrDefault(key) is not { Count: > 0 })

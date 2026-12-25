@@ -3,15 +3,16 @@ using HarmonyLib;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Helpers.Commerce;
+using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.ItemEvent;
 using SPTarkov.Server.Core.Models.Eft.Trade;
 using SPTarkov.Server.Core.Models.Enums;
 
 namespace PresetTrader;
 
 /// <summary>
-/// All purchase side effects for this trader live here because BuyItem is the
-/// single point where a sale turns into items: the found-in-raid flag, the key
-/// pack contents riding the vanilla delivery, and the rotation suppression.
+/// Purchase side effects for this trader: shelf checks, purchase tracking, the
+/// found-in-raid flag, and key pack contents riding the vanilla delivery.
 /// </summary>
 [Injectable]
 public class TradePatch : AbstractPatch
@@ -29,38 +30,100 @@ public class TradePatch : AbstractPatch
     }
 
     [PatchPrefix]
-    private static void PatchPrefix(ProcessBuyTradeRequestData buyRequestData, ref bool foundInRaid)
+    private static bool PatchPrefix(
+        ProcessBuyTradeRequestData buyRequestData,
+        MongoId sessionId,
+        ref bool foundInRaid,
+        ItemEventRouterResponse output,
+        ref bool __state)
     {
-        if (!IsOwnTraderPurchase(buyRequestData) || _refresher is null)
+        var refresher = _refresher;
+        if (refresher is null || buyRequestData is null || !refresher.IsOwnTrader(buyRequestData.TransactionId))
         {
-            return;
+            return true;
         }
 
-        foundInRaid = true;
-        _refresher.TryAttachKeyPack(buyRequestData.ItemId);
+        refresher.EnterGate();
+        __state = true;
+
+        try
+        {
+            refresher.BeginOwnPurchase();
+
+            var isDirectPurchase = string.Equals(
+                buyRequestData.Type,
+                ItemEventActions.BUY_FROM_TRADER,
+                StringComparison.OrdinalIgnoreCase);
+
+            if (!isDirectPurchase)
+            {
+                return true;
+            }
+
+            foundInRaid = true;
+
+            if (!refresher.HasEffectiveShelfOffer(sessionId, buyRequestData.ItemId))
+            {
+                AppendStaleOfferWarning(output);
+                return false;
+            }
+
+            if (refresher.IsKeyPackRoot(buyRequestData.ItemId)
+                && !refresher.TryAttachKeyPack(buyRequestData.ItemId))
+            {
+                AppendStaleOfferWarning(output);
+                return false;
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            refresher.LogPurchaseError(ex);
+            AppendStaleOfferWarning(output);
+
+            return false;
+        }
     }
 
     [PatchFinalizer]
-    private static void PatchFinalizer(ProcessBuyTradeRequestData buyRequestData)
+    private static void PatchFinalizer(bool __state)
     {
-        if (!IsOwnTraderPurchase(buyRequestData) || _refresher is null)
+        var refresher = _refresher;
+        if (refresher is null || !__state)
         {
             return;
         }
 
-        _refresher.DetachInjectedKeyPacks();
-        _refresher.NotifyTrade();
+        try
+        {
+            refresher.FinishOwnPurchase();
+        }
+        catch (Exception ex)
+        {
+            refresher.LogPurchaseError(ex);
+        }
+        finally
+        {
+            refresher.ExitGate();
+        }
     }
 
-    private static bool IsOwnTraderPurchase(ProcessBuyTradeRequestData buyRequestData)
+    private static void AppendStaleOfferWarning(ItemEventRouterResponse output)
     {
-        if (buyRequestData.Type != ItemEventActions.BUY_FROM_TRADER)
+        if (output is null)
         {
-            return false;
+            return;
         }
 
-        var traderId = _refresher?.GetTraderIdString();
-        return !string.IsNullOrEmpty(traderId)
-            && string.Equals(buyRequestData.TransactionId.ToString(), traderId, StringComparison.Ordinal);
+        output.Warnings ??= [];
+        output.Warnings.Add(
+            new Warning
+            {
+                Index = 0,
+                ErrorMessage = "This offer is no longer available, reopen the trader to see the current stock",
+                Code = BackendErrorCodes.ItemHasBeenSold
+            }
+        );
     }
 }

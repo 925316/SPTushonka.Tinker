@@ -5,25 +5,14 @@ using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.DI;
-using SPTarkov.Server.Core.Extensions;
 using SPTarkov.Server.Core.Helpers.Items;
-using SPTarkov.Server.Core.Helpers.Profile;
 using SPTarkov.Server.Core.Helpers.Server;
-using SPTarkov.Server.Core.Models.Common;
-using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
-using SPTarkov.Server.Core.Models.Eft.ItemEvent;
-using SPTarkov.Server.Core.Models.Eft.Profile;
-using SPTarkov.Server.Core.Models.Enums;
-using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Mod;
-using SPTarkov.Server.Core.Models.Spt.Tables;
-using SPTarkov.Server.Core.Routers;
-using SPTarkov.Server.Core.Utils;
-using SPTarkov.Server.Core.Utils.Cloners;
 using Path = System.IO.Path;
 
 namespace PresetTrader;
+
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 1)]
 public class Main(
     ISptLogger<Main> logger,
@@ -38,10 +27,20 @@ public class Main(
     {
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
-        var traderBase = modHelper.GetJsonDataFromFile<TraderBase>(pathToMod, "db/base.json");
-        if (traderBase is null)
+        TraderBase? traderBase;
+        try
         {
-            logger.Error("[PresetTrader]: db/base.json not found, aborting preset population");
+            traderBase = modHelper.GetJsonDataFromFile<TraderBase>(pathToMod, "db/base.json");
+        }
+        catch (Exception ex)
+        {
+            logger.Error($"[PresetTrader]: db/base.json could not be loaded, aborting preset population ({ex.Message})");
+            return Task.CompletedTask;
+        }
+
+        if (traderBase is null || traderBase.Id.IsEmpty)
+        {
+            logger.Error("[PresetTrader]: db/base.json not found or has no trader id, aborting preset population");
             return Task.CompletedTask;
         }
 
@@ -49,41 +48,125 @@ public class Main(
         refresher.SetTraderId(traderBase.Id);
         refresher.ConfigureBuiltInWeaponPresets(modConfig.BuiltInWeaponPresets.Enabled);
         refresher.ConfigureRounds(modConfig.GunsmithPresets.Enabled, modConfig.KeyPacks.Enabled);
-        refresher.InitialLoad();
+        try
+        {
+            refresher.InitialLoad();
+        }
+        catch (Exception ex)
+        {
+            logger.Error($"[PresetTrader]: Initial preset load failed ({ex})");
+        }
 
-        fleaStock.Publish(traderBase.Id);
+        try
+        {
+            fleaStock.Publish(traderBase.Id);
+        }
+        catch (Exception ex)
+        {
+            logger.Error($"[PresetTrader]: Could not publish flea stock ({ex.Message})");
+        }
 
         TradePatch.Attach(refresher);
+        AssortReadGatePatch.Attach(refresher);
+        AssortResetGatePatch.Attach(refresher);
+
         foreach (var patch in patches)
         {
-            patch.Enable();
+            try
+            {
+                patch.Enable();
+            }
+            catch (Exception ex)
+            {
+                logger.Error($"[PresetTrader]: Could not enable patch {patch.GetType().Name}: {ex}");
+            }
         }
 
         return Task.CompletedTask;
     }
 
-    // Optional user config; a missing or unparsable file falls back to weapon presets disabled.
     private ModConfig LoadConfig(string pathToMod)
     {
+        var config = new ModConfig();
+        var configPath = Path.Combine(pathToMod, "db", "config.jsonc");
+
         try
         {
-            var config = modHelper.GetJsonDataFromFile<ModConfig>(pathToMod, "db/config.jsonc");
-            if (config is not null)
+            if (!File.Exists(configPath))
             {
+                logger.Debug("[PresetTrader]: db/config.jsonc not found, using defaults");
                 return config;
             }
 
-            logger.Debug("[PresetTrader]: db/config.jsonc is empty, using defaults");
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            logger.Debug("[PresetTrader]: db/config.jsonc not found, using defaults");
+            var raw = File.ReadAllText(configPath);
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                logger.Debug("[PresetTrader]: db/config.jsonc is empty, using defaults");
+                return config;
+            }
+
+            var root = JsonNode.Parse(
+                raw,
+                documentOptions: new JsonDocumentOptions
+                {
+                    CommentHandling = JsonCommentHandling.Skip,
+                    AllowTrailingCommas = true
+                });
+
+            if (root is not JsonObject rootObject)
+            {
+                logger.Warning("[PresetTrader]: db/config.jsonc is not a JSON object, using defaults");
+                return config;
+            }
+
+            config.BuiltInWeaponPresets = new WeaponPresetsConfig
+            {
+                Enabled = ReadEnabled(rootObject, "BuiltInWeaponPresets", "WeaponPresets", false)
+            };
+            config.KeyPacks = new KeyPacksConfig
+            {
+                Enabled = ReadEnabled(rootObject, "KeyPacks", "KeyPacks", false)
+            };
+            config.GunsmithPresets = new GunsmithPresetsConfig
+            {
+                Enabled = ReadEnabled(rootObject, "GunsmithPresets", "GunsmithPresets", true)
+            };
+
+            return config;
         }
         catch (Exception ex)
         {
             logger.Warning($"[PresetTrader]: db/config.jsonc could not be loaded, using defaults ({ex.Message})");
+            return config;
+        }
+    }
+
+    private bool ReadEnabled(JsonObject root, string firstKey, string fallbackKey, bool enabled)
+    {
+        JsonObject? section = null;
+
+        section = GetProperty(root, firstKey) as JsonObject ?? GetProperty(root, fallbackKey) as JsonObject;
+
+        if (section is not null
+            && GetProperty(section, "Enabled") is JsonValue enabledValue
+            && enabledValue.TryGetValue<bool>(out var parsed))
+        {
+            return parsed;
         }
 
-        return new ModConfig();
+        return enabled;
+    }
+
+    private static JsonNode? GetProperty(JsonObject obj, string name)
+    {
+        foreach (var (key, value) in obj)
+        {
+            if (string.Equals(key, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return value;
+            }
+        }
+
+        return null;
     }
 }

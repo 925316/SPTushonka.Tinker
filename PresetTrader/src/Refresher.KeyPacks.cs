@@ -56,11 +56,22 @@ public partial class Refresher
                     continue;
                 }
 
-                var templateRoot = packItems.FirstOrDefault(item =>
-                    item.ParentId == TraderRootParentId || item.ParentId is null);
+                var byId = new Dictionary<string, Item>(StringComparer.Ordinal);
+                string? invalidReason = null;
+                foreach (var item in packItems)
+                {
+                    if (item is null || !byId.TryAdd(item.Id.ToString(), item))
+                    {
+                        invalidReason = "duplicate or null item in pack";
+                        break;
+                    }
+                }
+
+                var templateRoot = invalidReason is null ? FindRootItem(packItems, byId) : null;
                 if (templateRoot is null)
                 {
-                    logger.Warning($"[PresetTrader]: Skipping key pack '{name}' - root item not found");
+                    logger.Warning(
+                        $"[PresetTrader]: Skipping key pack '{name}' - {(invalidReason ?? "root item not found")}");
                     continue;
                 }
 
@@ -71,11 +82,9 @@ public partial class Refresher
                     continue;
                 }
 
-                var rootProps = itemHelper.GetItem(templateRoot.Template).Value?.Properties;
-                string? invalidReason = null;
                 foreach (var child in packItems)
                 {
-                    if (child.Id == templateRoot.Id)
+                    if (ReferenceEquals(child, templateRoot))
                     {
                         continue;
                     }
@@ -92,13 +101,7 @@ public partial class Refresher
                         break;
                     }
 
-                    var slotDeclared = rootProps?.Slots?.Any(slot =>
-                            string.Equals(slot.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true
-                        || rootProps?.Cartridges?.Any(slot =>
-                            string.Equals(slot.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true
-                        || rootProps?.Grids?.Any(grid =>
-                            string.Equals(grid.Name, child.SlotId, StringComparison.OrdinalIgnoreCase)) == true;
-                    if (!slotDeclared)
+                    if (!IsSlotDeclaredOnTemplate(templateRoot.Template, child.SlotId))
                     {
                         invalidReason =
                             $"slot '{child.SlotId}' is not declared on root template '{templateRoot.Template}'";
@@ -112,7 +115,7 @@ public partial class Refresher
                     continue;
                 }
 
-                var price = (int)packItems.Select(item => item.Template).Sum(itemHelper.GetItemMaxPrice);
+                var price = ComputePrice(packItems, templateRoot.Id);
                 if (price <= 0)
                 {
                     logger.Warning($"[PresetTrader]: Skipping key pack '{name}' - total price is 0");
@@ -130,15 +133,13 @@ public partial class Refresher
                     SlotId = TraderRootParentId,
                     Upd = new Upd
                     {
-                        StackObjectsCount = 999,
-                        UnlimitedCount = true,
-                        BuyRestrictionCurrent = 0,
                         SpawnedInSession = templateRoot.Upd?.SpawnedInSession,
                         Tag = templateRoot.Upd?.Tag is { } tag
                             ? new UpdTag { Color = tag.Color, Name = tag.Name }
                             : null
                     }
                 };
+                ApplyShelfRootStock(shelfRoot);
 
                 traderData.Assort.Items.Add(shelfRoot);
 
@@ -170,7 +171,8 @@ public partial class Refresher
     /// <summary>
     /// Attaches a pack's keys to the live assort so TradeHelper.BuyItem picks them
     /// up with the container root and delivers the whole tree through the same
-    /// path every preset weapon uses. Caller must pair this with DetachInjectedKeyPacks.
+    /// path every preset weapon uses. A purchase finish, own-fetch decision or assort
+    /// reset detaches them.
     /// </summary>
     public bool TryAttachKeyPack(MongoId assortRootId)
     {
@@ -191,8 +193,16 @@ public partial class Refresher
                 return true;
             }
 
-            var templateRoot = template.FirstOrDefault(item =>
-                item.ParentId == TraderRootParentId || item.ParentId is null);
+            var byId = new Dictionary<string, Item>(StringComparer.Ordinal);
+            foreach (var item in template)
+            {
+                if (item is null || !byId.TryAdd(item.Id.ToString(), item))
+                {
+                    return false;
+                }
+            }
+
+            var templateRoot = FindRootItem(template, byId);
             if (templateRoot is null)
             {
                 return false;
@@ -201,7 +211,7 @@ public partial class Refresher
             var attached = new List<MongoId>();
             foreach (var child in template)
             {
-                if (child.Id == templateRoot.Id)
+                if (ReferenceEquals(child, templateRoot))
                 {
                     continue;
                 }
@@ -213,6 +223,7 @@ public partial class Refresher
                     ParentId = assortRootId,
                     SlotId = child.SlotId,
                     Location = child.Location,
+                    Desc = child.Desc,
                     Upd = child.Upd is null ? new Upd() : cloner.Clone(child.Upd) ?? new Upd()
                 };
 
@@ -230,29 +241,21 @@ public partial class Refresher
         }
     }
 
-    public void DetachInjectedKeyPacks()
+    private void DetachInjectedKeyPacksLocked()
     {
         if (_attachedKeyIds.Count == 0)
         {
             return;
         }
 
-        lock (_assortGate)
+        if (_traderId is not null && tradersTable.TryGetValue(_traderId.Value, out var traderData))
         {
-            if (_attachedKeyIds.Count == 0)
+            foreach (var ids in _attachedKeyIds.Values)
             {
-                return;
+                traderData.Assort.Items.RemoveAll(item => ids.Contains(item.Id));
             }
-
-            if (_traderId is not null && tradersTable.TryGetValue(_traderId.Value, out var traderData))
-            {
-                foreach (var ids in _attachedKeyIds.Values)
-                {
-                    traderData.Assort.Items.RemoveAll(item => ids.Contains(item.Id));
-                }
-            }
-
-            _attachedKeyIds.Clear();
         }
+
+        _attachedKeyIds.Clear();
     }
 }
